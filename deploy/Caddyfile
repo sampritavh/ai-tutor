@@ -1,0 +1,17 @@
+# Serves Study Buddy to the home network over HTTPS. Parent pages are never exposed here;
+# they are only reachable on this Mac at http://localhost:8765/parent.
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://{$TUTOR_LAN_IP}:8443 {
+	tls {$TUTOR_CERT_DIR}/tutor.pem {$TUTOR_CERT_DIR}/tutor-key.pem
+
+	handle /parent* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8765
+	}
+}

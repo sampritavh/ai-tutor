@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block nav %}<form method="post" action="/logout"><button class="link">Sign out</button></form>{% endblock %}
+{% block main %}
+<p class="notice">👋 Hi {{ user.username|capitalize }}! I'm here to help you <strong>understand</strong> things and work them out yourself — I won't just give answers. Your parent can see our conversations.</p>
+{% set groups = [('math','standard','Maths'),('math','advanced','Maths · Advanced'),('science','standard','Science'),('science','advanced','Science · Advanced')] %}
+<div class="grid">
+{% for subject, track, label in groups %}
+  {% set chs = chapters | selectattr('subject','equalto',subject) | selectattr('track','equalto',track) | list %}
+  {% if chs %}
+  <section class="card">
+    <h2>{{ label }}</h2>
+    <form method="post" action="/conversations">
+      <select name="book_id">
+        {% for ch in chs %}<option value="{{ ch.id }}" {% if current.get(subject ~ ':' ~ track) == ch.id %}selected{% endif %}>Ch {{ ch.chapter_no }} · {{ ch.title }}{% if current.get(subject ~ ':' ~ track) == ch.id %} (current){% endif %}</option>{% endfor %}
+      </select>
+      <button type="submit">Start studying</button>
+    </form>
+  </section>
+  {% endif %}
+{% endfor %}
+</div>
+{% if not chapters %}<p class="card">No chapters are ready yet. Ask your parent to approve the textbooks.</p>{% endif %}
+{% if recent %}
+<section class="card">
+  <h2>Pick up where you left off</h2>
+  <ul class="list">
+  {% for c in recent %}<li><a href="/c/{{ c.id }}">{{ c.title or 'New session' }}</a> <span class="muted">{{ c.updated_at[:10] }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
