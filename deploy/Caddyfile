@@ -3,6 +3,13 @@
 {
 	admin off
 	auto_https disable_redirects
+	servers :8443 {
+		# Someone typing http:// gets redirected instead of a confusing error page.
+		listener_wrappers {
+			http_redirect
+			tls
+		}
+	}
 }
 
 https://{$TUTOR_LAN_IP}:8443 {

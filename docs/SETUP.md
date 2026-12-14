@@ -47,21 +47,28 @@ returns 404 for every `/parent` page.
 
 ## One-time, on her Ubuntu desktop (Chrome)
 
-Copy `~/.ai-tutor/study-buddy-ca.pem` from the Mac to her desktop (USB stick or AirDrop-to-phone),
-then in a terminal on her machine:
+Copy `~/.ai-tutor/study-buddy-ca.pem` from the Mac to her desktop (USB stick or email). It's the
+public certificate only. Never copy anything from `~/.ai-tutor/ca/` or `~/.ai-tutor/certs/` — those
+hold private keys.
 
-```bash
-sudo apt install -y libnss3-tools
-```
+Then, in her own account (no sudo needed):
+
+1. In Chrome, open `chrome://certificate-manager`.
+2. **Local certificates → Custom → Installed by you → Trusted certificates → Import**, and pick
+   `study-buddy-ca.pem` (set the file filter to *All files* if it's hidden).
+   On older Chrome: Settings → Privacy and security → Security → Manage certificates →
+   **Authorities** → Import, and tick *Trust this certificate for identifying websites*.
+3. Quit every Chrome window, reopen, go to `https://<mac-ip>:8443`, and bookmark it.
+
+Her account doesn't need (and shouldn't have) admin rights. Removing the certificate only locks
+her out of the tutor; the guardrails all run on the Mac.
+
+<details><summary>Terminal alternative (needs <code>libnss3-tools</code>, which needs sudo to install)</summary>
 
 ```bash
 certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "Study Buddy" -i ~/Downloads/study-buddy-ca.pem
 ```
-
-Restart Chrome, open `https://<mac-ip>:8443`, and bookmark it. Make sure she's *not* an admin on
-that machine if you don't want her able to remove the certificate or poke around.
-
-The CA private key stays on the Mac in `~/.ai-tutor/ca/` — never copy that file.
+</details>
 
 ## Day to day
 

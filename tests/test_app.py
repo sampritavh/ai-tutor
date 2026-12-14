@@ -130,3 +130,11 @@ def test_message_html_is_escaped():
     cid = c.post("/conversations", data={"book_id": 1}, follow_redirects=False).headers["location"].rsplit("/", 1)[1]
     r = c.post(f"/c/{cid}/send", data={"text": "<img src=x onerror=alert(1)>"})
     assert "<img" not in r.text
+
+
+def test_maintenance_runs_at_night_only():
+    from ai_tutor.maintenance import seconds_until_next_run
+
+    assert seconds_until_next_run(datetime(2026, 10, 27, 11, 0)) == 11 * 3600  # 11am -> 10pm same day
+    assert seconds_until_next_run(datetime(2026, 10, 27, 22, 0)) == 24 * 3600  # just ran -> tomorrow
+    assert seconds_until_next_run(datetime(2026, 10, 27, 23, 30)) == 22.5 * 3600

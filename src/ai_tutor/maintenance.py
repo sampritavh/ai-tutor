@@ -6,6 +6,7 @@ Conversations with an open (undismissed) flag are kept in full until the parent 
 import logging
 import threading
 import time
+from datetime import datetime, timedelta
 
 from . import db, llm
 from .config import config
@@ -53,15 +54,25 @@ def prune_old_logs() -> int:
     return len(ids)
 
 
+RUN_AT_HOUR = 22  # after study hours, so summaries never load a model during the parent's work day
+
+
+def seconds_until_next_run(now: datetime) -> float:
+    target = now.replace(hour=RUN_AT_HOUR, minute=0, second=0, microsecond=0)
+    if target <= now:
+        target += timedelta(days=1)
+    return (target - now).total_seconds()
+
+
 def start_background() -> None:
     def loop():
         while True:
+            time.sleep(seconds_until_next_run(datetime.now()))
             try:
                 n = prune_old_logs()
                 if n:
                     log.info("summarised and pruned %d old conversations", n)
             except Exception:
                 log.exception("maintenance failed")
-            time.sleep(24 * 3600)
 
     threading.Thread(target=loop, daemon=True, name="maintenance").start()
