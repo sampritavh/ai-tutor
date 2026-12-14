@@ -64,3 +64,6 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 5px; word-break: 
 .table input[type=time] { width: 8.5rem; padding: 6px; }
 .table label { white-space: nowrap; margin: 0; }
 .grid .wide { grid-column: 1 / -1; } .wide .table { width: auto; }
+
+.msg.pending .bubble { opacity: .6; font-style: italic; }
+.msg.error .bubble { opacity: .8; }
