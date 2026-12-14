@@ -77,9 +77,13 @@ certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "Study Buddy" -i ~/Downloads/stu
 ```
 </details>
 
-## One-time, for a child using this Mac
+## For a child using this Mac
 
-Give her **her own macOS account** (System Settings → Users & Groups → Add User, type *Standard*) rather than
+**With a parent beside her (simplest):** in your own account, open **http://localhost:8765** in a browser you
+don't use for the parent dashboard (e.g. Safari for her, Chrome for you). Both live on the same address, so one
+browser would swap between her login and yours. No certificate is needed: nothing leaves the Mac.
+
+**If she ever uses it on her own:** give her **her own macOS account** (System Settings → Users & Groups → Add User, type *Standard*) rather than
 using yours. That keeps your files, Terminal and the tutor's database out of reach, and lets you add Screen Time limits.
 
 In her account:
@@ -91,7 +95,7 @@ In her account:
    No administrator password is needed.
 3. Bookmark **https://localhost:8443** in her browser and sign in with her Study Buddy account.
 
-Use the `https://localhost:8443` address, not `:8765`: it goes through Caddy, which hides the parent pages from her.
+On her own account, use `https://localhost:8443`, not `:8765`: it goes through Caddy, which hides the parent pages from her.
 
 ## Textbooks for each grade
 
