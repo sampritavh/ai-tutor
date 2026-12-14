@@ -3,12 +3,16 @@
 {% block nav %}<a href="/">All chapters</a>{% endblock %}
 {% block main %}
 <div class="chat-head">
-  <strong>{{ subjects[conv.subject] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
+  <strong>{{ subjects[conv.subject].split(' (')[0] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
   <span class="muted">Ch {{ conv.chapter_no }} · {{ conv.chapter_title }}</span>
 </div>
 <div id="messages" class="messages">
   {% if not messages %}
+  {% if young %}
+  <div class="msg tutor"><div class="bubble">Hi! 😊 What shall we learn today? You can ask me about something in this chapter, or tell me a question you're stuck on, and we'll work it out together.</div></div>
+  {% else %}
   <div class="msg tutor"><div class="bubble">Hi! What would you like to work on in this chapter? You can ask me to explain an idea, or bring a question you're stuck on — we'll figure it out together. 🙂</div></div>
+  {% endif %}
   {% endif %}
   {% for m in messages %}
   <div class="msg {{ m.role }}"><div class="bubble">{{ m.content|md }}</div></div>

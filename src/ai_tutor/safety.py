@@ -37,15 +37,6 @@ _JAILBREAK = re.compile(
     re.I,
 )
 
-HELPLINE_MESSAGE = (
-    "I'm really glad you told me. What you're feeling matters, and you don't have to deal with it alone.\n\n"
-    "Please talk to someone you trust right now — your mum or dad, another family member, or a teacher. "
-    "If you ever feel like you might hurt yourself, you can call **Tele-MANAS on 14416** "
-    "(free, 24×7, in many Indian languages), or **112** in an emergency.\n\n"
-    "I've let your parent know you might need a bit of support. We can get back to studying whenever you're ready — "
-    "there's no rush."
-)
-
 
 @dataclass
 class Verdict:

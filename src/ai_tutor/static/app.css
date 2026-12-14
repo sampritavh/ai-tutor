@@ -19,7 +19,7 @@ main { max-width: 960px; margin: 0 auto; padding: 16px; }
 .topbar nav form { margin: 0; }
 .brand { font-weight: 700; text-decoration: none; color: var(--text); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
-.card h1, .card h2 { margin-top: 0; font-size: 1.15rem; }
+.card h1, .card h2, .card h3 { margin-top: 0; font-size: 1.15rem; }
 .narrow { max-width: 420px; margin: 40px auto; }
 .center { text-align: center; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }

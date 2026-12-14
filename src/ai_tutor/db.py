@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('student', 'parent')),
+    grade INTEGER,                  -- students only
     pw_hash TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
@@ -27,7 +28,8 @@ CREATE TABLE IF NOT EXISTS books (
     id INTEGER PRIMARY KEY,
     path TEXT UNIQUE NOT NULL,
     sha256 TEXT NOT NULL,
-    subject TEXT NOT NULL,          -- math | science
+    grade INTEGER NOT NULL DEFAULT 9,
+    subject TEXT NOT NULL,          -- math | science | evs | english
     track TEXT NOT NULL,            -- standard | advanced
     chapter_no INTEGER,
     title TEXT NOT NULL,
@@ -47,6 +49,7 @@ CREATE INDEX IF NOT EXISTS chunks_book ON chunks(book_id);
 CREATE TABLE IF NOT EXISTS conversations (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
+    grade INTEGER NOT NULL DEFAULT 9,
     subject TEXT NOT NULL,
     track TEXT NOT NULL,
     book_id INTEGER REFERENCES books(id),
@@ -117,15 +120,33 @@ def tx() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+# Columns added after v1. Databases created before then (only grade 9 existed) get them here.
+_MIGRATIONS = [
+    ("users", "grade", "ALTER TABLE users ADD COLUMN grade INTEGER"),
+    ("books", "grade", "ALTER TABLE books ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
+    ("conversations", "grade", "ALTER TABLE conversations ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
+]
+
+
 def init() -> None:
     with tx() as conn:
         conn.executescript(SCHEMA)
+        for table, column, sql in _MIGRATIONS:
+            if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(sql)
+                if table == "users":
+                    conn.execute("UPDATE users SET grade = 9 WHERE role = 'student'")
 
 
 def get_setting(key: str, default: Any = None) -> Any:
     with tx() as conn:
         row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
     return json.loads(row["value"]) if row else default
+
+
+def student_setting(user_id: int, key: str, default: Any = None) -> Any:
+    """A per-child setting, falling back to the household-wide value from before there were two children."""
+    return get_setting(f"{key}:{user_id}", get_setting(key, default))
 
 
 def set_setting(key: str, value: Any) -> None:

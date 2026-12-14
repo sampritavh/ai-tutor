@@ -22,7 +22,6 @@ class Config:
     port: int = field(default_factory=lambda: int(_env("PORT", "8765")))
 
     # Teaching rules agreed with the parent.
-    max_hints: int = 3  # hints before a worked twin problem
     max_answer_checks: int = 3  # wrong attempts before right/wrong feedback stops
     log_retention_days: int = 90
     max_message_chars: int = 2000

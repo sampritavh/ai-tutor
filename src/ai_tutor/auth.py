@@ -35,12 +35,15 @@ def session_secret() -> str:
     return path.read_text().strip()
 
 
-def upsert_user(username: str, role: str, password: str) -> None:
+def upsert_user(username: str, role: str, password: str, grade: int | None = None) -> None:
+    if role == "student" and grade is None:
+        raise ValueError("a student needs a grade")
     with db.tx() as conn:
         conn.execute(
-            "INSERT INTO users (username, role, pw_hash, created_at) VALUES (?, ?, ?, ?) "
-            "ON CONFLICT(username) DO UPDATE SET pw_hash = excluded.pw_hash, role = excluded.role",
-            (username, role, hash_password(password), db.now()),
+            "INSERT INTO users (username, role, grade, pw_hash, created_at) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(username) DO UPDATE SET pw_hash = excluded.pw_hash, role = excluded.role, "
+            "grade = excluded.grade",
+            (username, role, grade if role == "student" else None, hash_password(password), db.now()),
         )
 
 
@@ -86,9 +89,13 @@ def require_parent(request: Request):
     return user
 
 
-def within_hours(at: datetime | None = None) -> bool:
+def study_hours(user_id: int) -> dict:
+    return db.student_setting(user_id, "allowed_hours", DEFAULT_HOURS)
+
+
+def within_hours(user_id: int, at: datetime | None = None) -> bool:
     at = at or datetime.now()
-    hours = db.get_setting("allowed_hours", DEFAULT_HOURS)
+    hours = study_hours(user_id)
     window = hours.get(DAYS[at.weekday()])
     if not window:
         return False

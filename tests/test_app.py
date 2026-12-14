@@ -32,8 +32,13 @@ def setup(monkeypatch):
             "INSERT INTO books (id, path, sha256, subject, track, chapter_no, title, status, ingested_at) "
             "VALUES (2, 'y', 'y', 'math', 'standard', 5, 'Pending Chapter', 'pending', '')"
         )
-    auth.upsert_user("kid", "student", "kid-password")
-    auth.upsert_user("sib", "student", "sib-password")
+        conn.execute(
+            "INSERT INTO books (id, path, sha256, grade, subject, track, chapter_no, title, status, ingested_at) "
+            "VALUES (3, 'z', 'z', 4, 'evs', 'standard', 2, 'Grade Four Plants', 'approved', '')"
+        )
+    auth.upsert_user("kid", "student", "kid-password", grade=9)
+    auth.upsert_user("sib", "student", "sib-password", grade=9)
+    auth.upsert_user("little", "student", "little-password", grade=4)
     auth.upsert_user("parent", "parent", "parent-password")
     db.set_setting("allowed_hours", {d: ["00:00", "23:59"] for d in auth.DAYS})
     monkeypatch.setattr(tutor, "handle_turn", lambda cid, text: tutor.Turn(f"echo: {text}"))
@@ -96,6 +101,11 @@ def test_student_password_cannot_open_parent_dashboard():
     assert r.status_code == 401
 
 
+def _uid(name):
+    with db.tx() as conn:
+        return conn.execute("SELECT id FROM users WHERE username = ?", (name,)).fetchone()[0]
+
+
 def test_outside_hours(monkeypatch):
     db.set_setting("allowed_hours", {d: None for d in auth.DAYS})
     c = student()
@@ -112,9 +122,74 @@ def test_outside_hours(monkeypatch):
 
 def test_within_hours_window():
     db.set_setting("allowed_hours", {d: ["16:00", "21:00"] for d in auth.DAYS})
-    assert auth.within_hours(datetime(2026, 10, 26, 17, 0))
-    assert not auth.within_hours(datetime(2026, 10, 26, 21, 0))
-    assert not auth.within_hours(datetime(2026, 10, 26, 9, 30))
+    uid = _uid("kid")
+    assert auth.within_hours(uid, datetime(2026, 10, 26, 17, 0))
+    assert not auth.within_hours(uid, datetime(2026, 10, 26, 21, 0))
+    assert not auth.within_hours(uid, datetime(2026, 10, 26, 9, 30))
+
+
+def test_each_child_sees_only_her_grade():
+    big, little = student("kid"), student("little")
+    assert "Grade Four Plants" not in big.get("/").text
+    home = little.get("/")
+    assert "Grade Four Plants" in home.text and "Exploring Algebraic Identities" not in home.text
+    assert "EVS" in home.text
+    # Nor can she open the other grade's chapter by guessing its id.
+    assert little.post("/conversations", data={"book_id": 1}).status_code == 404
+    assert big.post("/conversations", data={"book_id": 3}).status_code == 404
+    r = little.post("/conversations", data={"book_id": 3}, follow_redirects=False)
+    cid = int(r.headers["location"].rsplit("/", 1)[1])
+    with db.tx() as conn:
+        assert conn.execute("SELECT grade, subject FROM conversations WHERE id = ?", (cid,)).fetchone()[:] == (4, "evs")
+
+
+def test_study_hours_are_per_child():
+    db.set_setting(f"allowed_hours:{_uid('little')}", {d: None for d in auth.DAYS})
+    assert "resting" in student("little").get("/").text
+    assert "resting" not in student("kid").get("/").text  # sister still uses the household hours
+
+
+def test_parent_settings_saves_each_child_separately():
+    c = TestClient(app, client=("127.0.0.1", 50000))
+    c.post("/parent/login", data={"username": "parent", "password": "parent-password"})
+    page = c.get("/parent/settings").text
+    assert "Little · Grade 4" in page and "Kid · Grade 9" in page
+    kid, little = _uid("kid"), _uid("little")
+    form = {f"s{kid}_mon_on": "on", f"s{kid}_mon_start": "16:00", f"s{kid}_mon_end": "21:00",
+            f"s{little}_mon_on": "on", f"s{little}_mon_start": "16:00", f"s{little}_mon_end": "19:30",
+            f"s{little}_current_evs:standard": "3"}
+    assert c.post("/parent/settings", data=form, follow_redirects=False).status_code == 303
+    assert auth.study_hours(little)["mon"] == ["16:00", "19:30"]
+    assert auth.study_hours(kid)["mon"] == ["16:00", "21:00"]
+    assert auth.study_hours(little)["tue"] is None
+    assert db.student_setting(little, "current_chapters") == {"evs:standard": 3}
+
+
+def test_student_accounts_need_a_grade():
+    with pytest.raises(ValueError):
+        auth.upsert_user("nograde", "student", "whatever-pw")
+
+
+def test_old_database_is_migrated_to_grade_9(tmp_path, monkeypatch):
+    import sqlite3
+
+    old = sqlite3.connect(tmp_path / "tutor.db")
+    old.executescript(
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, role TEXT NOT NULL, "
+        "pw_hash TEXT NOT NULL, created_at TEXT NOT NULL);"
+        "INSERT INTO users VALUES (1, 'kid', 'student', 'x', ''), (2, 'mum', 'parent', 'x', '');"
+        "CREATE TABLE books (id INTEGER PRIMARY KEY, path TEXT UNIQUE NOT NULL, sha256 TEXT NOT NULL, "
+        "subject TEXT NOT NULL, track TEXT NOT NULL, chapter_no INTEGER, title TEXT NOT NULL, "
+        "status TEXT NOT NULL DEFAULT 'pending', ingested_at TEXT NOT NULL);"
+        "INSERT INTO books VALUES (1, 'p', 's', 'math', 'standard', 1, 't', 'approved', '');"
+    )
+    old.close()
+    monkeypatch.setattr(db, "config", type("C", (), {"data_dir": tmp_path, "db_path": tmp_path / "tutor.db"})())
+    db.init()
+    db.init()  # running twice is harmless
+    with db.tx() as conn:
+        assert [tuple(r) for r in conn.execute("SELECT username, grade FROM users ORDER BY id")] == [("kid", 9), ("mum", None)]
+        assert conn.execute("SELECT grade FROM books").fetchone()[0] == 9
 
 
 def test_security_headers_and_no_api_docs():

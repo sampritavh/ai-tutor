@@ -17,13 +17,13 @@ class Passage:
     score: float
 
 
-def search(query: str, subject: str, track: str, book_id: int | None = None, k: int = 5) -> list[Passage]:
+def search(query: str, grade: int, subject: str, track: str, book_id: int | None = None, k: int = 5) -> list[Passage]:
     with db.tx() as conn:
         rows = conn.execute(
             "SELECT c.book_id, c.page, c.text, c.embedding, b.chapter_no, b.title "
             "FROM chunks c JOIN books b ON b.id = c.book_id "
-            "WHERE b.status = 'approved' AND b.subject = ? AND b.track = ?",
-            (subject, track),
+            "WHERE b.status = 'approved' AND b.grade = ? AND b.subject = ? AND b.track = ?",
+            (grade, subject, track),
         ).fetchall()
     if not rows:
         return []
