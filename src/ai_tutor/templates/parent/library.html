@@ -5,24 +5,25 @@
 {% block main %}
 <section class="card">
   <h2>Textbook library</h2>
-  <p class="muted">Add PDFs under <code>{{ library_dir }}</code> (<code>math/</code>, <code>science/</code>, <code>advanced/math/</code>, <code>advanced/science/</code>), then rescan. New chapters stay hidden from her until you approve them.</p>
+  <p class="muted">Add PDFs under <code>{{ library_dir }}</code>, then rescan. Grade 9: <code>math/</code>, <code>science/</code>, <code>advanced/math/</code>, <code>advanced/science/</code>. Other grades: <code>Class4/math/</code>, <code>Class4/evs/</code>, <code>Class4/english/</code> (and the same for any <code>Class&lt;N&gt;</code>). Each child only ever sees her own grade's chapters, and new chapters stay hidden until you approve them.</p>
+  {% if unsorted %}<p class="notice">These PDFs aren't in a subject folder, so the scan skips them — move each into <code>math/</code>, <code>evs/</code> or <code>english/</code>: {% for u in unsorted %}<code>{{ u }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   <div class="row">
     <form method="post" action="/parent/library/scan"><button {% if scan.running %}disabled{% endif %}>{{ 'Scanning… (refresh)' if scan.running else 'Rescan library' }}</button></form>
     <form method="post" action="/parent/library/approve-all"><button class="secondary">Approve all pending</button></form>
     {% if scan.last %}<span class="muted">Last scan: {{ scan.last }}</span>{% endif %}
   </div>
   <table class="table">
-    <tr><th>Track</th><th>Subject</th><th>Ch</th><th>Title</th><th>Chunks</th><th>Status</th><th></th></tr>
+    <tr><th>Grade</th><th>Track</th><th>Subject</th><th>Ch</th><th>Title</th><th>Chunks</th><th>Status</th><th></th></tr>
     {% for b in books %}
     <tr>
-      <td>{{ b.track }}</td><td>{{ b.subject }}</td><td>{{ b.chapter_no }}</td><td>{{ b.title }}</td><td>{{ b.n_chunks }}</td>
+      <td>{{ b.grade }}</td><td>{{ b.track }}</td><td>{{ b.subject }}</td><td>{{ b.chapter_no }}</td><td>{{ b.title }}</td><td>{{ b.n_chunks }}</td>
       <td><span class="tag {{ b.status }}">{{ b.status }}</span></td>
       <td><form method="post" action="/parent/library/{{ b.id }}/status" class="row">
         {% if b.status != 'approved' %}<button name="status" value="approved" class="small">Approve</button>{% endif %}
         {% if b.status != 'hidden' %}<button name="status" value="hidden" class="small secondary">Hide</button>{% endif %}
       </form></td>
     </tr>
-    {% else %}<tr><td colspan="7" class="muted">Nothing indexed yet — press Rescan.</td></tr>{% endfor %}
+    {% else %}<tr><td colspan="8" class="muted">Nothing indexed yet — press Rescan.</td></tr>{% endfor %}
   </table>
 </section>
 {% endblock %}

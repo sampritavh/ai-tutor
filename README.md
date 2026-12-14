@@ -1,9 +1,9 @@
 # Study Buddy
 
-A local AI tutor for a Grade 9 CBSE student. It runs entirely on this Mac (Ollama), teaches from
+A local AI tutor for CBSE students (currently Grade 9 and Grade 4), each with her own grade, books, study hours and tone. It runs entirely on this Mac (Ollama), teaches from
 her own NCERT and CBSE Advanced Level textbooks, and is built to guide rather than hand out answers.
 
-- **Teaching**: concepts are explained directly; exercise problems get up to three graduated
+- **Teaching**: concepts are explained directly; exercise problems get up to three (two for Grade 4 and below) graduated
   hints, then a worked "twin" problem, and her answers are checked against a solution the tutor
   works out privately. After three wrong guesses it stops saying right/wrong.
 - **Guardrails**: Llama Guard 3 (8B) on every message in and out, an intent classifier for off-topic, age-inappropriate and

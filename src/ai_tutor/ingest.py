@@ -1,8 +1,9 @@
 """Library scan: turn textbook PDFs into searchable, chapter-tagged chunks.
 
 Layout under the library dir:
-    math/*.pdf, science/*.pdf                  standard NCERT books, one chapter per PDF
-    advanced/math/*.pdf, advanced/science/*.pdf  CBSE Advanced Level books
+    math/*.pdf, science/*.pdf                  Grade 9 NCERT books, one chapter per PDF
+    advanced/math/*.pdf, advanced/science/*.pdf  Grade 9 CBSE Advanced Level books
+    Class4/math/*.pdf, Class4/evs/*.pdf, ...   other grades: Class<N>/<subject>/ (and Class<N>/advanced/<subject>/)
 
 A whole-book PDF can sit next to `<name>.chapters.yaml` listing the 1-based PDF
 page where each chapter starts; it is then split into one entry per chapter.
@@ -25,7 +26,8 @@ from .config import config
 
 log = logging.getLogger(__name__)
 
-SUBJECTS = ("math", "science")
+SUBJECTS = ("math", "science", "evs", "english")
+LEGACY_GRADE = 9  # books at the top level of the library, from before there were two children
 CHUNK_CHARS = 1400
 CHUNK_OVERLAP = 200
 
@@ -50,6 +52,7 @@ _SYMBOL_TABLE = {0xF000 + k: v for k, v in _SYMBOL.items()} | {0xF020: " "}
 @dataclass
 class Chapter:
     path: Path
+    grade: int
     subject: str
     track: str
     chapter_no: int | None
@@ -70,19 +73,33 @@ def clean(md: str) -> str:
     return md.strip()
 
 
+def _grade_dirs(root: Path) -> list[tuple[int, Path]]:
+    dirs = [(LEGACY_GRADE, root)]
+    for d in sorted(root.glob("[Cc]lass*")):
+        m = re.fullmatch(r"class\s*(\d{1,2})", d.name.lower())
+        if d.is_dir() and m:
+            dirs.append((int(m.group(1)), d))
+    return dirs
+
+
 def discover() -> list[Chapter]:
-    root = config.library_dir
     found: list[Chapter] = []
-    for track, base in (("standard", root), ("advanced", root / "advanced")):
-        for subject in SUBJECTS:
-            for pdf in sorted((base / subject).glob("*.pdf")):
-                if pdf.stem.endswith("ps"):
-                    continue
-                found.extend(_chapters_of(pdf, subject, track))
+    for grade, root in _grade_dirs(config.library_dir):
+        for track, base in (("standard", root), ("advanced", root / "advanced")):
+            for subject in SUBJECTS:
+                for pdf in sorted((base / subject).glob("*.pdf")):
+                    if pdf.stem.endswith("ps"):
+                        continue
+                    found.extend(_chapters_of(pdf, grade, subject, track))
     return found
 
 
-def _chapters_of(pdf: Path, subject: str, track: str) -> list[Chapter]:
+def unsorted_pdfs() -> list[str]:
+    """PDFs sitting directly in a Class<N> folder: they need moving into a subject folder to be scanned."""
+    return [str(p.relative_to(config.library_dir)) for g, d in _grade_dirs(config.library_dir)[1:] for p in sorted(d.glob("*.pdf"))]
+
+
+def _chapters_of(pdf: Path, grade: int, subject: str, track: str) -> list[Chapter]:
     sidecar = pdf.with_suffix(".chapters.yaml")
     with pymupdf.open(pdf) as doc:
         n_pages = doc.page_count
@@ -94,13 +111,13 @@ def _chapters_of(pdf: Path, subject: str, track: str) -> list[Chapter]:
             start = ch["start"] - 1
             end = spec[i + 1]["start"] - 1 if i + 1 < len(spec) else n_pages
             out.append(
-                Chapter(pdf, subject, track, ch["number"], ch["title"], range(start, end), f"{pdf}#{ch["number"]}")
+                Chapter(pdf, grade, subject, track, ch["number"], ch["title"], range(start, end), f"{pdf}#{ch["number"]}")
             )
         return out
     # NCERT naming: iemh104.pdf -> chapter 4.
     m = re.search(r"(\d{2})$", pdf.stem)
     chapter_no = int(m.group(1)) if m else None
-    return [Chapter(pdf, subject, track, chapter_no, (title or pdf.stem)[:120], range(n_pages), str(pdf))]
+    return [Chapter(pdf, grade, subject, track, chapter_no, (title or pdf.stem)[:120], range(n_pages), str(pdf))]
 
 
 def _title_from_page(page) -> str:
@@ -114,7 +131,13 @@ def _title_from_page(page) -> str:
     if not lines:
         return ""
     biggest = max(size for size, _ in lines)
-    return " ".join(text for size, text in lines if size >= biggest * 0.9)
+    parts: list[str] = []
+    for size, text in lines:
+        text = re.sub(r"^\d{1,2}\s+", "", text)  # drop a leading chapter number
+        # Some books print the title twice (a shadow layer), so each line appears twice.
+        if size >= biggest * 0.9 and text not in parts:
+            parts.append(text)
+    return " ".join(parts)
 
 
 def _printed_page(page, index: int) -> int:
@@ -155,7 +178,9 @@ def ingest_chapter(ch: Chapter) -> int:
         return 0
 
     md_pages = pymupdf4llm.to_markdown(str(ch.path), pages=list(ch.pages), page_chunks=True, show_progress=False)
-    header = f"[{'Advanced' if ch.track == 'advanced' else 'NCERT'} {ch.subject.title()} — Ch {ch.chapter_no}: {ch.title}]"
+    book = "Advanced" if ch.track == "advanced" else "NCERT"
+    subject = {"evs": "EVS", "math": "Maths"}.get(ch.subject, ch.subject.title())
+    header = f"[{book} Grade {ch.grade} {subject} — Ch {ch.chapter_no}: {ch.title}]"
     with pymupdf.open(ch.path) as doc:
         printed = [_printed_page(doc[i], i) for i in ch.pages]
     records: list[tuple[int, str]] = []
@@ -176,23 +201,26 @@ def ingest_chapter(ch: Chapter) -> int:
             book_id = row["id"]
         else:
             book_id = conn.execute(
-                "INSERT INTO books (path, sha256, subject, track, chapter_no, title, ingested_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (ch.key, digest, ch.subject, ch.track, ch.chapter_no, ch.title, db.now()),
+                "INSERT INTO books (path, sha256, grade, subject, track, chapter_no, title, ingested_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (ch.key, digest, ch.grade, ch.subject, ch.track, ch.chapter_no, ch.title, db.now()),
             ).lastrowid
         conn.executemany(
             "INSERT INTO chunks (book_id, page, text, embedding) VALUES (?, ?, ?, ?)",
             [(book_id, page, text, vec.tobytes()) for (page, text), vec in zip(records, vectors)],
         )
-    log.info("indexed %s ch%s %s: %d chunks", ch.subject, ch.chapter_no, ch.title, len(records))
+    log.info("indexed grade %s %s ch%s %s: %d chunks", ch.grade, ch.subject, ch.chapter_no, ch.title, len(records))
     return len(records)
 
 
-def scan() -> dict[str, int]:
+def scan() -> dict:
     """Index new or changed chapters. Returns counts for the dashboard."""
     chapters = discover()
     changed = 0
     for ch in chapters:
         if ingest_chapter(ch):
             changed += 1
-    return {"chapters": len(chapters), "changed": changed}
+    result: dict = {"chapters": len(chapters), "changed": changed}
+    if unsorted := unsorted_pdfs():
+        result["not scanned (move into a subject folder)"] = unsorted
+    return result

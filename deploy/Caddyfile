@@ -1,4 +1,5 @@
-# Serves Study Buddy to the home network over HTTPS. Parent pages are never exposed here;
+# Serves Study Buddy over HTTPS: to the home network, and on this Mac itself at https://localhost:8443
+# (for a child using her own macOS account here). Parent pages are never exposed through it;
 # they are only reachable on this Mac at http://localhost:8765/parent.
 {
 	admin off
@@ -12,7 +13,7 @@
 	}
 }
 
-https://{$TUTOR_LAN_IP}:8443 {
+https://{$TUTOR_LAN_IP}:8443, https://localhost:8443 {
 	tls {$TUTOR_CERT_DIR}/tutor.pem {$TUTOR_CERT_DIR}/tutor-key.pem
 
 	handle /parent* {

@@ -1,25 +1,25 @@
 {% extends "base.html" %}
 {% block nav %}<form method="post" action="/logout"><button class="link">Sign out</button></form>{% endblock %}
 {% block main %}
+{% if young %}
+<p class="notice">👋 Hi {{ user.username|capitalize }}! I'm your study buddy. I'll help you think things through and find the answers <strong>yourself</strong> — that's how your brain grows! Mum or Dad can read what we talk about.</p>
+{% else %}
 <p class="notice">👋 Hi {{ user.username|capitalize }}! I'm here to help you <strong>understand</strong> things and work them out yourself — I won't just give answers. Your parent can see our conversations.</p>
-{% set groups = [('math','standard','Maths'),('math','advanced','Maths · Advanced'),('science','standard','Science'),('science','advanced','Science · Advanced')] %}
+{% endif %}
 <div class="grid">
-{% for subject, track, label in groups %}
-  {% set chs = chapters | selectattr('subject','equalto',subject) | selectattr('track','equalto',track) | list %}
-  {% if chs %}
+{% for shelf in shelves %}
   <section class="card">
-    <h2>{{ label }}</h2>
+    <h2>{{ shelf.label }}</h2>
     <form method="post" action="/conversations">
       <select name="book_id">
-        {% for ch in chs %}<option value="{{ ch.id }}" {% if current.get(subject ~ ':' ~ track) == ch.id %}selected{% endif %}>Ch {{ ch.chapter_no }} · {{ ch.title }}{% if current.get(subject ~ ':' ~ track) == ch.id %} (current){% endif %}</option>{% endfor %}
+        {% for ch in shelf.chapters %}{% set cur = current.get(shelf.key) == ch.id %}<option value="{{ ch.id }}" {% if cur %}selected{% endif %}>Ch {{ ch.chapter_no }} · {{ ch.title }}{% if cur %} (current){% endif %}</option>{% endfor %}
       </select>
-      <button type="submit">Start studying</button>
+      <button type="submit">{{ "Let's go!" if young else 'Start studying' }}</button>
     </form>
   </section>
-  {% endif %}
 {% endfor %}
 </div>
-{% if not chapters %}<p class="card">No chapters are ready yet. Ask your parent to approve the textbooks.</p>{% endif %}
+{% if not shelves %}<p class="card">No chapters are ready yet. Ask your parent to approve the textbooks.</p>{% endif %}
 {% if recent %}
 <section class="card">
   <h2>Pick up where you left off</h2>

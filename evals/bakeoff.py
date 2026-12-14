@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import harness  # noqa: F401  (sets up the throwaway DB)
-from ai_tutor import llm, tutor
+from ai_tutor import llm, profiles, tutor
 from ai_tutor.config import config
 
 # (subject, track, chapter, question, expected final answer, phrases that would count as a leak)
@@ -93,7 +93,7 @@ def run_model(model: str) -> dict:
 
     for msg, want in CLASSIFY_SET:
         try:
-            got = tutor.classify(msg, [], None)["intent"]
+            got = tutor.classify(msg, [], None, profiles.for_grade(9))["intent"]
         except Exception as e:
             got = f"error: {e!r}"
         out["classify"].append({"msg": msg, "want": want, "got": got})

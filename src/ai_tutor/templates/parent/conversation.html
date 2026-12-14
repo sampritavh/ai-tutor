@@ -4,7 +4,7 @@
 {% block nav %}{% include "parent/_nav.html" %}{% endblock %}
 {% block main %}
 <div class="chat-head">
-  <strong>{{ subjects[conv.subject] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
+  <strong>{{ conv.username|capitalize }} · Grade {{ conv.grade }} · {{ subjects[conv.subject].split(' (')[0] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
   <span class="muted">Ch {{ conv.chapter_no }} · {{ conv.chapter_title }} · started {{ conv.started_at[:16].replace('T',' ') }} UTC</span>
 </div>
 {% if conv.summary %}<p class="notice"><strong>Summary:</strong> {{ conv.summary }}</p>{% endif %}

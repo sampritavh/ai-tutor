@@ -29,9 +29,43 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+function bubble(role, text, extra) {
+  const msg = document.createElement("div");
+  msg.className = `msg ${role}${extra ? " " + extra : ""}`;
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.textContent = text; // plain text: never inject what she typed as HTML
+  msg.appendChild(b);
+  document.getElementById("messages").appendChild(msg);
+  return msg;
+}
+
+// Show her message in the thread straight away (the reply can take a while).
+// htmx has already collected the form data by now, so clearing the box is safe.
+let pendingText = "";
+document.addEventListener("htmx:beforeRequest", (e) => {
+  if (!e.detail.elt.classList.contains("composer")) return;
+  const box = e.detail.elt.querySelector("textarea");
+  pendingText = box.value;
+  bubble("student", pendingText);
+  bubble("tutor", "Thinking…", "pending");
+  box.value = "";
+  scrollChat();
+});
+
+document.addEventListener("htmx:afterRequest", (e) => {
+  if (!e.detail.elt.classList.contains("composer")) return;
+  document.querySelectorAll(".msg.pending").forEach((el) => el.remove());
+  const box = e.detail.elt.querySelector("textarea");
+  if (!e.detail.successful) {
+    bubble("tutor", "Hmm, that didn't go through. Your message is back in the box — please try sending it again.", "error");
+    box.value = pendingText; // don't lose what she typed
+  }
+  setTimeout(() => box.focus(), 0); // after htmx re-enables it
+  scrollChat();
+});
+
 document.addEventListener("htmx:afterSwap", (e) => {
   renderMath(e.detail.target);
-  const box = document.querySelector(".composer textarea");
-  if (box) { box.value = ""; box.focus(); }
   scrollChat();
 });

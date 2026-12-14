@@ -19,8 +19,15 @@ returns 404 for every `/parent` page.
    uv run ai-tutor add-user parent --role parent
    ```
 
+   One student account per child, with her school grade (Grade 4 and below get the younger-child
+   tutor: simpler words, two hints before a worked example, Childline 1098 in the wellbeing message):
+
    ```bash
-   uv run ai-tutor add-user <her-name> --role student
+   uv run ai-tutor add-user <older-name> --role student --grade 9
+   ```
+
+   ```bash
+   uv run ai-tutor add-user <younger-name> --role student --grade 4
    ```
 
 2. **Start the services** (re-run if the Mac's Wi-Fi IP ever changes):
@@ -70,13 +77,46 @@ certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "Study Buddy" -i ~/Downloads/stu
 ```
 </details>
 
+## For a child using this Mac
+
+**With a parent beside her (simplest):** in your own account, open **http://localhost:8765** in a browser you
+don't use for the parent dashboard (e.g. Safari for her, Chrome for you). Both live on the same address, so one
+browser would swap between her login and yours. No certificate is needed: nothing leaves the Mac.
+
+**If she ever uses it on her own:** give her **her own macOS account** (System Settings → Users & Groups → Add User, type *Standard*) rather than
+using yours. That keeps your files, Terminal and the tutor's database out of reach, and lets you add Screen Time limits.
+
+In her account:
+
+1. Copy `~/.ai-tutor/study-buddy-ca.pem` from your account to hers (AirDrop to yourself, or a USB stick), and
+   double-click it. Keychain Access opens and adds it to her **login** keychain.
+2. In Keychain Access find **mkcert …** under *login → Certificates*, double-click it, open **Trust**, set
+   *When using this certificate* to **Always Trust**, close the window and enter her own macOS password.
+   No administrator password is needed.
+3. Bookmark **https://localhost:8443** in her browser and sign in with her Study Buddy account.
+
+On her own account, use `https://localhost:8443`, not `:8765`: it goes through Caddy, which hides the parent pages from her.
+
+## Textbooks for each grade
+
+Grade 9 books stay where they are (`math/`, `science/`, `advanced/…`). Every other grade gets its own folder,
+one subfolder per subject:
+
+```
+~/TutorLibrary/Class4/math/      NCERT Grade 4 Maths chapter PDFs
+~/TutorLibrary/Class4/evs/       NCERT Grade 4 EVS chapter PDFs
+~/TutorLibrary/Class4/english/   NCERT Grade 4 English chapter PDFs
+```
+
+Then Library → Rescan → Approve. Each child only ever sees chapters for her own grade.
+
 ## Day to day
 
 | What | Where |
 |---|---|
 | Logs, flags, usage | http://localhost:8765/parent |
 | Add new textbooks | drop PDFs into `~/TutorLibrary/...`, then Library → Rescan → approve |
-| Study hours, current chapter, alerts | Settings |
+| Study hours and current chapter (per child), alerts | Settings |
 | Service logs | `~/.ai-tutor/logs/` |
 
 After changing prompts or models, re-run the guardrail tests before she uses it again:

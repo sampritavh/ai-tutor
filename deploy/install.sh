@@ -56,5 +56,6 @@ done
 
 echo "Study Buddy is running."
 echo "  Her desktop:  https://$LAN_IP:8443"
+echo "  On this Mac, from a child's own macOS account:  https://localhost:8443"
 echo "  Parent (this Mac only):  http://localhost:8765/parent"
 echo "  CA certificate for her Chrome:  $DATA/study-buddy-ca.pem"

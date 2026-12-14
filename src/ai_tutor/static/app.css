@@ -14,12 +14,12 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
 a { color: var(--accent); }
 main { max-width: 960px; margin: 0 auto; padding: 16px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .topbar nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .topbar nav form { margin: 0; }
 .brand { font-weight: 700; text-decoration: none; color: var(--text); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
-.card h1, .card h2 { margin-top: 0; font-size: 1.15rem; }
+.card h1, .card h2, .card h3 { margin-top: 0; font-size: 1.15rem; }
 .narrow { max-width: 420px; margin: 40px auto; }
 .center { text-align: center; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
@@ -64,3 +64,6 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 5px; word-break: 
 .table input[type=time] { width: 8.5rem; padding: 6px; }
 .table label { white-space: nowrap; margin: 0; }
 .grid .wide { grid-column: 1 / -1; } .wide .table { width: auto; }
+
+.msg.pending .bubble { opacity: .6; font-style: italic; }
+.msg.error .bubble { opacity: .8; }
