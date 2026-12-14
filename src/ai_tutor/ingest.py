@@ -131,7 +131,13 @@ def _title_from_page(page) -> str:
     if not lines:
         return ""
     biggest = max(size for size, _ in lines)
-    return " ".join(text for size, text in lines if size >= biggest * 0.9)
+    parts: list[str] = []
+    for size, text in lines:
+        text = re.sub(r"^\d{1,2}\s+", "", text)  # drop a leading chapter number
+        # Some books print the title twice (a shadow layer), so each line appears twice.
+        if size >= biggest * 0.9 and text not in parts:
+            parts.append(text)
+    return " ".join(parts)
 
 
 def _printed_page(page, index: int) -> int:
