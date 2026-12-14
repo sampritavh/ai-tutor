@@ -14,7 +14,7 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
 a { color: var(--accent); }
 main { max-width: 960px; margin: 0 auto; padding: 16px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .topbar nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .topbar nav form { margin: 0; }
 .brand { font-weight: 700; text-decoration: none; color: var(--text); }
