@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Parent · Study Buddy{% endblock %}
+{% block home_href %}/parent{% endblock %}
+{% block nav %}{% include "parent/_nav.html" %}{% endblock %}
+{% block main %}
+<section class="card">
+  <h2>Needs attention {% if flags %}<span class="pill">{{ flags|length }}</span>{% endif %}</h2>
+  {% if not flags %}<p class="muted">Nothing flagged. 🎉</p>{% endif %}
+  <table class="table">
+  {% for f in flags %}
+    <tr class="sev-{{ f.severity }}">
+      <td><span class="tag {{ f.kind }}">{{ f.kind.replace('_',' ') }}</span></td>
+      <td>{{ f.detail }}<div class="muted small">“{{ f.excerpt[:160] }}”</div></td>
+      <td class="muted small">{{ f.created_at[:16].replace('T',' ') }} UTC</td>
+      <td>{% if f.conversation_id %}<a href="/parent/c/{{ f.conversation_id }}">open</a>{% endif %}</td>
+      <td><form method="post" action="/parent/flags/{{ f.id }}/dismiss"><button class="small">Dismiss</button></form></td>
+    </tr>
+  {% endfor %}
+  </table>
+</section>
+<div class="grid">
+<section class="card">
+  <h2>Last 14 days</h2>
+  <table class="table">
+    <tr><th>Day</th><th>Messages</th><th>≈ Minutes</th></tr>
+    {% for u in usage %}<tr><td>{{ u.day }}</td><td>{{ u.msgs }}</td><td>{{ u.minutes }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No activity yet.</td></tr>{% endfor %}
+  </table>
+</section>
+<section class="card">
+  <h2>Recent sessions</h2>
+  <ul class="list">
+  {% for c in conversations %}
+    <li><a href="/parent/c/{{ c.id }}">{{ c.title or '(empty)' }}</a>
+      <div class="muted small">{{ c.subject|capitalize }}{% if c.track == 'advanced' %} · Adv{% endif %} · Ch {{ c.chapter_no }} · {{ c.n_msgs }} msgs · {{ c.updated_at[:10] }}</div></li>
+  {% else %}<li class="muted">None yet.</li>{% endfor %}
+  </ul>
+</section>
+</div>
+{% endblock %}

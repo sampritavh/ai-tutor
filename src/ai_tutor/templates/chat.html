@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body_class %}chat-page{% endblock %}
+{% block nav %}<a href="/">All chapters</a>{% endblock %}
+{% block main %}
+<div class="chat-head">
+  <strong>{{ subjects[conv.subject] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
+  <span class="muted">Ch {{ conv.chapter_no }} · {{ conv.chapter_title }}</span>
+</div>
+<div id="messages" class="messages">
+  {% if not messages %}
+  <div class="msg tutor"><div class="bubble">Hi! What would you like to work on in this chapter? You can ask me to explain an idea, or bring a question you're stuck on — we'll figure it out together. 🙂</div></div>
+  {% endif %}
+  {% for m in messages %}
+  <div class="msg {{ m.role }}"><div class="bubble">{{ m.content|md }}</div></div>
+  {% endfor %}
+</div>
+<form class="composer" hx-post="/c/{{ conv.id }}/send" hx-target="#messages" hx-swap="beforeend"
+      hx-indicator="#thinking" hx-disabled-elt="find textarea, find button">
+  <textarea name="text" rows="2" maxlength="2000" placeholder="Ask a question or show your working… (Enter to send, Shift+Enter for a new line)" required></textarea>
+  <button type="submit">Send</button>
+</form>
+<div id="thinking" class="htmx-indicator thinking">Thinking…</div>
+{% endblock %}

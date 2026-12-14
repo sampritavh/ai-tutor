@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block nav %}<form method="post" action="/logout"><button class="link">Sign out</button></form>{% endblock %}
+{% block main %}
+<section class="card narrow center">
+  <h1>😴 The tutor is resting</h1>
+  <p>It's outside study hours right now. Study hours:</p>
+  <table class="hours">
+  {% for d, w in hours.items() %}<tr><td>{{ d|capitalize }}</td><td>{{ w[0] ~ '–' ~ w[1] if w else 'off' }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

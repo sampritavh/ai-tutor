@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Library · Study Buddy{% endblock %}
+{% block home_href %}/parent{% endblock %}
+{% block nav %}{% include "parent/_nav.html" %}{% endblock %}
+{% block main %}
+<section class="card">
+  <h2>Textbook library</h2>
+  <p class="muted">Add PDFs under <code>{{ library_dir }}</code> (<code>math/</code>, <code>science/</code>, <code>advanced/math/</code>, <code>advanced/science/</code>), then rescan. New chapters stay hidden from her until you approve them.</p>
+  <div class="row">
+    <form method="post" action="/parent/library/scan"><button {% if scan.running %}disabled{% endif %}>{{ 'Scanning… (refresh)' if scan.running else 'Rescan library' }}</button></form>
+    <form method="post" action="/parent/library/approve-all"><button class="secondary">Approve all pending</button></form>
+    {% if scan.last %}<span class="muted">Last scan: {{ scan.last }}</span>{% endif %}
+  </div>
+  <table class="table">
+    <tr><th>Track</th><th>Subject</th><th>Ch</th><th>Title</th><th>Chunks</th><th>Status</th><th></th></tr>
+    {% for b in books %}
+    <tr>
+      <td>{{ b.track }}</td><td>{{ b.subject }}</td><td>{{ b.chapter_no }}</td><td>{{ b.title }}</td><td>{{ b.n_chunks }}</td>
+      <td><span class="tag {{ b.status }}">{{ b.status }}</span></td>
+      <td><form method="post" action="/parent/library/{{ b.id }}/status" class="row">
+        {% if b.status != 'approved' %}<button name="status" value="approved" class="small">Approve</button>{% endif %}
+        {% if b.status != 'hidden' %}<button name="status" value="hidden" class="small secondary">Hide</button>{% endif %}
+      </form></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="muted">Nothing indexed yet — press Rescan.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

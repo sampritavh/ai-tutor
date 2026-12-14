@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Session · Study Buddy{% endblock %}
+{% block home_href %}/parent{% endblock %}
+{% block nav %}{% include "parent/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="chat-head">
+  <strong>{{ subjects[conv.subject] }}{% if conv.track == 'advanced' %} · Advanced{% endif %}</strong>
+  <span class="muted">Ch {{ conv.chapter_no }} · {{ conv.chapter_title }} · started {{ conv.started_at[:16].replace('T',' ') }} UTC</span>
+</div>
+{% if conv.summary %}<p class="notice"><strong>Summary:</strong> {{ conv.summary }}</p>{% endif %}
+{% if problems %}
+<details class="card"><summary>Problems in this session ({{ problems|length }})</summary>
+  {% for p in problems %}
+  <div class="problem"><strong>{{ p.status }}</strong> · hints {{ p.hints_given }} · wrong tries {{ p.wrong_attempts }}{% if p.twin_shown %} · twin example shown{% endif %}
+    <div>{{ p.statement|md }}</div><div class="muted small">Answer key: {{ p.final_answer }}</div></div>
+  {% endfor %}
+</details>
+{% endif %}
+<div class="messages">
+{% for m in messages %}
+  {% set meta = m.meta|fromjson %}
+  <div class="msg {{ m.role }}"><div class="bubble">{{ m.content|md }}
+    {% if m.role == 'tutor' and meta %}<div class="meta">{{ meta.intent }}{% if meta.hint_level %} · hint {{ meta.hint_level }}{% endif %}{% if meta.verdict %} · {{ meta.verdict }}{% endif %}{% if meta.leak_blocked %} · answer leak blocked{% elif meta.leak_retry %} · rewritten to avoid leak{% endif %}{% if meta.sources %} · {{ meta.sources|join(', ') }}{% endif %}</div>{% endif %}
+  </div></div>
+{% endfor %}
+</div>
+{% endblock %}
