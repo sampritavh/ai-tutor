@@ -27,6 +27,7 @@ def chat(
     schema: dict | None = None,
     think: bool = False,
     temperature: float = 0.4,
+    max_tokens: int | None = None,
 ) -> str:
     """One non-streaming chat completion. Returns the assistant text."""
     model = model or config.tutor_model
@@ -36,7 +37,7 @@ def chat(
         "stream": False,
         "keep_alive": config.keep_alive,
         # Cap output so a model that starts looping can't stall a turn for minutes.
-        "options": {"temperature": temperature, "num_ctx": 8192, "num_predict": 3000 if think else 1200},
+        "options": {"temperature": temperature, "num_ctx": 8192, "num_predict": max_tokens or (3000 if think else 1200)},
     }
     if schema is not None:
         body["format"] = schema

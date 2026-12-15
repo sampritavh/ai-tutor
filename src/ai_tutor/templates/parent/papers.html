@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Worksheets & tests · Study Buddy{% endblock %}
+{% block home_href %}/parent{% endblock %}
+{% block nav %}{% include "parent/_nav.html" %}{% endblock %}
+{% block main %}
+{% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+{% for c in children %}
+<section class="card">
+  <h2>New worksheet or test for {{ c.name|capitalize }} · Grade {{ c.grade }}</h2>
+  <form method="post" action="/parent/papers" class="create-paper">
+    <input type="hidden" name="child" value="{{ c.id }}">
+    <div class="row">
+      <label class="inline"><input type="radio" name="kind" value="test" checked> Test <span class="muted small">(no hints, marked at the end)</span></label>
+      <label class="inline"><input type="radio" name="kind" value="worksheet"> Worksheet <span class="muted small">(practice with hints)</span></label>
+    </div>
+    <p class="muted small">Chapters — tick one or more from <strong>one</strong> subject:</p>
+    <div class="grid">
+    {% for shelf in c.shelves %}
+      <fieldset class="chapters"><legend>{{ shelf.label }}</legend>
+      {% for ch in shelf.chapters %}<label class="inline"><input type="checkbox" name="books_{{ c.id }}" value="{{ ch.id }}"> Ch {{ ch.chapter_no }} · {{ ch.title }}</label>{% endfor %}
+      </fieldset>
+    {% endfor %}
+    </div>
+    <div class="row spaced">
+      <label class="inline">Questions <input type="number" name="n" value="10" min="4" max="20" class="num"></label>
+      <label class="inline">Time limit (tests) <input type="number" name="minutes" value="30" min="0" max="120" class="num"> min <span class="muted small">(0 = no timer)</span></label>
+      <button type="submit">Create</button>
+    </div>
+    <p class="muted small">It takes a minute or two: every question is written from her book, then answered again to check the key. It appears on her home page when ready.</p>
+  </form>
+</section>
+{% else %}
+<p class="card muted">Worksheets and tests are available for Grade 5 and below for now.</p>
+{% endfor %}
+
+<section class="card">
+  <h2>All worksheets & tests</h2>
+  <table class="table">
+    <tr><th>Child</th><th>What</th><th>Made by</th><th>Status</th><th>Score</th><th></th></tr>
+    {% for p in papers %}
+    <tr>
+      <td>{{ p.username|capitalize }}</td>
+      <td><a href="/parent/papers/{{ p.id }}">{{ p.title }}</a><div class="muted small">{{ p.created_at[:10] }}{% if p.time_limit_min %} · {{ p.time_limit_min }} min{% endif %}</div></td>
+      <td>{{ 'you' if p.created_by == 'parent' else 'her' }}</td>
+      <td><span class="tag {{ 'pending' if p.status in ('generating','ready','in_progress') else ('approved' if p.status in ('submitted','done') else 'unsafe') }}">{{ {'generating':'being made','failed':'failed','ready':'not started','in_progress':'in progress','submitted':'handed in','done':'finished'}[p.status] }}</span>{% if p.error %}<div class="muted small">{{ p.error }}</div>{% endif %}</td>
+      <td>{% if p.score is not none %}{{ p.score|round(1)|replace('.0','') }}/{{ p.max_score|int }}{% endif %}</td>
+      <td class="row">{% if p.status not in ('generating','failed') %}<a href="/parent/papers/{{ p.id }}/print" target="_blank">print</a> <a href="/parent/papers/{{ p.id }}/print?key=1" target="_blank">key</a>{% endif %}
+        <form method="post" action="/parent/papers/{{ p.id }}/delete" data-confirm="Delete this {{ p.kind }} and her answers?"><button class="link small">delete</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}
+  </table>
+</section>
+
+{% for c in children %}{% if progress[c.id] %}
+<section class="card">
+  <h2>{{ c.name|capitalize }}'s chapter progress</h2>
+  <table class="table">
+    <tr><th>Chapter</th><th>Questions answered</th><th>Right first time</th><th>To go through</th></tr>
+    {% for r in progress[c.id] %}
+    <tr><td>{{ 'EVS' if r.subject == 'evs' else r.subject|capitalize }} · Ch {{ r.chapter_no }} {{ r.title }}</td><td>{{ r.answered }}</td>
+      <td><span class="bar"><span style="width: {{ r.pct }}%"></span></span> {{ r.pct }}%</td><td>{{ r.to_review or '' }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}{% endfor %}
+{% endblock %}

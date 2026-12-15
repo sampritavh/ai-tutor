@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block nav %}{% if paper.time_limit_min %}<span class="timer" data-started="{{ paper.started_at }}" data-minutes="{{ paper.time_limit_min }}"></span>{% endif %}{% endblock %}
+{% block main %}
+<div class="chat-head"><strong>{{ paper.title }}</strong><span class="muted">{{ paper.max_score|int }} marks</span></div>
+<form method="post" action="/p/{{ paper.id }}/submit" class="test" id="test-form" data-paper="{{ paper.id }}" data-busy="Marking your test…">
+{% for s in sections %}
+  <section class="card">
+    <h2>{{ s.title }}</h2>
+    {% for q in s.questions %}
+    <div class="tq">
+      <div class="prompt"><strong>{{ q.position }}.</strong> {{ q.prompt|md }} <span class="muted small">({{ q.marks|int }} mark{{ 's' if q.marks > 1 }})</span></div>
+      {% if q.options %}
+        <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="q{{ q.id }}" value="{{ o }}"> {{ o }}</label>{% endfor %}</div>
+      {% else %}
+        <input name="q{{ q.id }}" autocomplete="off" maxlength="300" placeholder="Your answer">
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+{% endfor %}
+  <button type="submit" class="big" data-confirm="Hand in your test? You can't change answers after this.">I'm done — hand it in</button>
+</form>
+{% endblock %}

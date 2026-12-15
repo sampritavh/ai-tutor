@@ -12,7 +12,7 @@
       <td><span class="tag {{ f.kind }}">{{ f.kind.replace('_',' ') }}</span></td>
       <td>{% if f.username %}<strong>{{ f.username|capitalize }}</strong> · {% endif %}{{ f.detail }}<div class="muted small">“{{ f.excerpt[:160] }}”</div></td>
       <td class="muted small">{{ f.created_at[:16].replace('T',' ') }} UTC</td>
-      <td>{% if f.conversation_id %}<a href="/parent/c/{{ f.conversation_id }}">open</a>{% endif %}</td>
+      <td>{% if f.conversation_id %}<a href="/parent/c/{{ f.conversation_id }}">open</a>{% elif f.paper_id %}<a href="/parent/papers/{{ f.paper_id }}">open</a>{% endif %}</td>
       <td><form method="post" action="/parent/flags/{{ f.id }}/dismiss"><button class="small">Dismiss</button></form></td>
     </tr>
   {% endfor %}
@@ -25,6 +25,15 @@
     <tr><th>Day</th><th>Child</th><th>Messages</th><th>≈ Minutes</th></tr>
     {% for u in usage %}<tr><td>{{ u.day }}</td><td>{{ u.username|capitalize }}</td><td>{{ u.msgs }}</td><td>{{ u.minutes }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No activity yet.</td></tr>{% endfor %}
   </table>
+</section>
+<section class="card">
+  <h2>Worksheets & tests</h2>
+  <ul class="list">
+  {% for p in papers %}
+    <li><a href="/parent/papers/{{ p.id }}">{{ p.title }}</a>
+      <div class="muted small">{{ p.username|capitalize }} · {{ {'generating':'being made','ready':'not started','in_progress':'in progress','submitted':'handed in','done':'finished'}[p.status] }}{% if p.score is not none %} · {{ p.score|round(1)|replace('.0','') }}/{{ p.max_score|int }}{% endif %}</div></li>
+  {% else %}<li class="muted">None yet — <a href="/parent/papers">create one</a>.</li>{% endfor %}
+  </ul>
 </section>
 <section class="card">
   <h2>Recent sessions</h2>

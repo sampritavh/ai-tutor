@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block nav %}<a href="/">Home</a>{% endblock %}
+{% block main %}
+{% set right = questions | selectattr('verdict', 'equalto', 'correct') | list | length %}
+<section class="card center">
+  <h1>{% if paper.score is not none and paper.max_score and paper.score / paper.max_score >= 0.8 %}🌟 Brilliant!{% elif paper.score is not none %}👏 Well done for finishing!{% else %}{{ paper.title }}{% endif %}</h1>
+  <p class="muted">{{ paper.title }}</p>
+  {% if paper.score is not none %}<p class="score">{{ paper.score|round(1)|replace('.0','') }} / {{ paper.max_score|int }}</p>{% endif %}
+  <p>{{ right }} of {{ questions|length }} right first time{% set fixed = questions | selectattr('fixed') | list | length %}{% if fixed %} · {{ fixed }} fixed later{% endif %}.</p>
+  <p><a href="/p/{{ paper.id }}/print" class="small">Printable copy</a></p>
+</section>
+{% include "papers/_progress.html" %}
+<section class="card">
+  <ul class="list">
+  {% for q in questions %}
+    <li class="result">
+      <span class="mark {% if q.verdict == 'correct' %}ok{% elif q.fixed %}fixed{% elif q.gave_up %}later{% else %}bad{% endif %}">{% if q.verdict == 'correct' %}✓{% elif q.fixed %}✓{% elif q.verdict == 'partial' %}½{% else %}✗{% endif %}</span>
+      <div class="grow"><strong>{{ q.position }}.</strong> {{ q.prompt|md }}
+        <div class="muted small">Your answer: {{ q.response or '(blank)' }}{% if q.fixed %} · fixed ⭐{% elif q.gave_up %} · go through with Mum or Dad{% endif %}</div></div>
+      {% if not q.finished %}<a class="button small" href="/p/{{ paper.id }}?q={{ q.id }}">Fix it</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

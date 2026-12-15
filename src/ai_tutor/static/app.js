@@ -69,3 +69,60 @@ document.addEventListener("htmx:afterSwap", (e) => {
   renderMath(e.detail.target);
   scrollChat();
 });
+
+// ------------------------------------------------------------ worksheets & tests
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Show that something is happening while the tutor checks an answer or writes a hint.
+  document.querySelectorAll("form[data-busy]").forEach((form) => {
+    form.addEventListener("submit", () => {
+      form.querySelectorAll("button").forEach((b) => { b.disabled = true; b.dataset.label = b.textContent; });
+      const b = form.querySelector("button[type=submit], button");
+      if (b) b.textContent = form.dataset.busy;
+    });
+  });
+
+  // "Are you sure?" on a button or form.
+  document.querySelectorAll("[data-confirm]").forEach((el) => {
+    const form = el.tagName === "FORM" ? el : el.form;
+    form.addEventListener("submit", (e) => {
+      if (form.dataset.autoSubmit) return;
+      if (!confirm(el.dataset.confirm)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, { capture: true });
+  });
+
+  document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));
+
+  // Keep test answers in this browser while she works, so a reload doesn't lose them.
+  const test = document.getElementById("test-form");
+  if (test) {
+    const key = `study-buddy-test-${test.dataset.paper}`;
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    for (const [name, value] of Object.entries(saved)) {
+      test.querySelectorAll(`[name="${name}"]`).forEach((el) => {
+        if (el.type === "radio") el.checked = el.value === value; else el.value = value;
+      });
+    }
+    test.addEventListener("input", () => {
+      const data = {};
+      new FormData(test).forEach((v, k) => { data[k] = v; });
+      localStorage.setItem(key, JSON.stringify(data));
+    });
+    test.addEventListener("submit", () => localStorage.removeItem(key));
+
+    // Countdown; hands the test in by itself when time is up.
+    const timer = document.querySelector(".timer[data-started]");
+    if (timer) {
+      const end = new Date(timer.dataset.started + (timer.dataset.started.endsWith("Z") || timer.dataset.started.includes("+") ? "" : "Z")).getTime()
+        + Number(timer.dataset.minutes) * 60000;
+      const tick = () => {
+        const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        timer.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+        timer.classList.toggle("low", left < 120);
+        if (left === 0) { clearInterval(handle); test.dataset.autoSubmit = "1"; test.requestSubmit(); }
+      };
+      const handle = setInterval(tick, 1000);
+      tick();
+    }
+  }
+});
