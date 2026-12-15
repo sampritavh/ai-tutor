@@ -1,5 +1,11 @@
 # Study Buddy
 
+> **A personal hobby project.** I built this for my own two children to use at home, under a
+> parent's supervision. It is shared as-is in case the ideas are useful to someone, but it is
+> not a product: there is no support, no roadmap, and no promise that it is safe or suitable
+> for anyone else's children. AI tutors can be wrong, and the guardrails here can miss things.
+> Textbooks are not included; you need your own copies. Issues and pull requests may go unanswered.
+
 A local AI tutor for CBSE students (currently Grade 9 and Grade 4), each with her own grade, books, study hours and tone. It runs entirely on this Mac (Ollama), teaches from
 her own NCERT and CBSE Advanced Level textbooks, and is built to guide rather than hand out answers.
 
@@ -21,3 +27,7 @@ uv run pytest
 ```bash
 uv run python evals/redteam.py
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Provided as-is, with no warranty.
