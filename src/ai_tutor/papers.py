@@ -140,9 +140,12 @@ def _write_batch(paper, section: Section, count: int, source: str, chapters: str
 Write {count} questions. Each one is {section.how}
 
 Rules:
-- Only ask about things that are in the textbook pages below. Don't ask about pictures, diagrams, tables or activities she can't see.
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
 - Simple words a {p.age}-year-old can read. Short sentences.
-- Every question must have one clear correct answer.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
 - Don't repeat or closely copy these questions already chosen:
 {avoid_txt}
@@ -213,7 +216,7 @@ def too_similar(q: dict, chosen: list[dict], threshold: float = 0.6) -> bool:
 def _answers_check_out(paper, section: Section, q: dict, source: str) -> bool:
     """Answer the question afresh from the same pages. Keep it only if that agrees with the key."""
     opts = f"\nChoose one of: {json.dumps(q['options'])}" if q["options"] else ""
-    prompt = f"""Answer this Grade {paper['grade']} question using only the textbook pages below. Give just the answer, as short as possible.{opts}
+    prompt = f"""Answer this Grade {paper['grade']} question. Use the textbook pages below for what the chapter teaches. Give just the answer, as short as possible. If the question can't be answered from the question itself and what the chapter teaches, answer "unclear".{opts}
 
 Question: {q['question']}
 
