@@ -16,7 +16,7 @@
     {% if q.options %}
       <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="given" value="{{ o }}" required> {{ o }}</label>{% endfor %}</div>
     {% else %}
-      <input name="given" data-voice autocomplete="off" maxlength="300" placeholder="Type or 🎤 say your answer" required autofocus>
+      <input name="given" autocomplete="off" maxlength="300" placeholder="Type your answer, or press 🎤 (F5) to talk" required autofocus>
     {% endif %}
     <div class="row spaced"><button type="submit">Check my answer</button></div>
   </form>

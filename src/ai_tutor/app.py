@@ -8,13 +8,12 @@ from contextlib import asynccontextmanager
 from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
-from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, db, ingest, maintenance, notify, papers, profiles, speech, tutor, web_papers
+from . import auth, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers
 from .templating import templates
 from .config import config
 
@@ -44,7 +43,6 @@ app.include_router(web_papers.router)
 
 _login_failures: dict[str, deque] = defaultdict(deque)
 _send_times: dict[int, deque] = defaultdict(deque)
-_speech_times: dict[int, deque] = defaultdict(deque)
 _scan_state = {"running": False, "last": None}
 
 
@@ -59,21 +57,6 @@ async def _headers(request: Request, call_next):
         "script-src 'self'; connect-src 'self'; frame-ancestors 'none'"
     )
     return resp
-
-
-@app.post("/speech")
-async def speech_to_text(audio: UploadFile, user=Depends(auth.require_student)):
-    """Her recording → text for the box she's typing in. Nothing is sent or stored; she reviews it first."""
-    if not auth.within_hours(user["id"]):
-        return JSONResponse({"error": "It's not study time right now."}, status_code=403)
-    if _too_many(_speech_times[user["id"]], 20, 60):
-        return JSONResponse({"error": "Slow down a little, then try again."}, status_code=429)
-    data = await audio.read(speech.MAX_BYTES + 1)
-    try:
-        text = await run_in_threadpool(speech.transcribe, data)
-    except speech.AudioError as e:
-        return JSONResponse({"error": f"Sorry, {e}. Try again?"}, status_code=400)
-    return {"text": text}
 
 
 def _too_many(bucket: deque, limit: int, window: float) -> bool:

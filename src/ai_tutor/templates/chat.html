@@ -20,7 +20,7 @@
 </div>
 <form class="composer" hx-post="/c/{{ conv.id }}/send" hx-target="#messages" hx-swap="beforeend"
       hx-disabled-elt="find textarea, find button">
-  <textarea name="text" data-voice rows="2" maxlength="2000" placeholder="Ask a question or show your working… (Enter to send, Shift+Enter for a new line)" required></textarea>
+  <textarea name="text" rows="2" maxlength="2000" placeholder="{% if young %}Type your question, or press 🎤 (F5) to talk… then press Enter to send{% else %}Ask a question or show your working… (Enter to send, Shift+Enter for a new line){% endif %}" required></textarea>
   <button type="submit">Send</button>
 </form>
 {% endblock %}

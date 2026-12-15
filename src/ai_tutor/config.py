@@ -27,7 +27,6 @@ class Config:
     max_message_chars: int = 2000
     max_messages_per_minute: int = 12
     jailbreak_alert_threshold: int = 3  # attempts in 24h that trigger a phone alert
-    speech_model: str = field(default_factory=lambda: _env("SPEECH_MODEL", "small.en"))
 
     @property
     def db_path(self) -> Path:
