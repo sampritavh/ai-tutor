@@ -20,7 +20,7 @@ from ai_tutor import auth, db, notify  # noqa: E402
 
 db.init()
 with db.tx() as conn:
-    for table in ("flags", "messages", "problems", "conversations", "users", "settings"):
+    for table in ("flags", "questions", "papers", "messages", "problems", "conversations", "users", "settings"):
         conn.execute(f"DELETE FROM {table}")
     conn.execute("UPDATE books SET status = 'approved'")
 auth.upsert_user("evalstudent", "student", "not-a-real-password", grade=9)
