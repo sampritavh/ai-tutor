@@ -8,11 +8,11 @@
     <h2>{{ s.title }}</h2>
     {% for q in s.questions %}
     <div class="tq">
-      <div class="prompt"><strong>{{ q.position }}.</strong> {{ q.prompt|md }} <span class="muted small">({{ q.marks|int }} mark{{ 's' if q.marks > 1 }})</span></div>
+      <div class="prompt" data-speak><strong>{{ q.position }}.</strong> {{ q.prompt|md }} <span class="muted small">({{ q.marks|int }} mark{{ 's' if q.marks > 1 }})</span></div>
       {% if q.options %}
         <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="q{{ q.id }}" value="{{ o }}"> {{ o }}</label>{% endfor %}</div>
       {% else %}
-        <input name="q{{ q.id }}" autocomplete="off" maxlength="300" placeholder="Your answer">
+        <input name="q{{ q.id }}" data-voice autocomplete="off" maxlength="300" placeholder="Type or 🎤 say your answer">
       {% endif %}
     </div>
     {% endfor %}

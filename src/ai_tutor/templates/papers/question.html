@@ -6,9 +6,9 @@
 {% set fb = flash if flash and flash.qid == q.id else None %}
 <section class="card question">
   <p class="muted small">Question {{ q.position }} of {{ questions|length }}{% if q.page %} · your book, page {{ q.page }}{% endif %}</p>
-  <div class="prompt">{{ q.prompt|md }}</div>
+  <div class="prompt" data-speak>{{ q.prompt|md }}{% if q.options %}<span hidden> {% for o in q.options %}{{ o }}{{ "? " if loop.last else ", " }}{% if loop.revindex == 2 %}or {% endif %}{% endfor %}</span>{% endif %}</div>
 
-  {% if fb %}<p class="feedback {{ fb.verdict or 'note' }}">{{ fb.message|md }}</p>
+  {% if fb %}<p class="feedback {{ fb.verdict or 'note' }}" data-speak>{{ fb.message|md }}</p>
   {% elif q.finished %}<p class="feedback {% if q.verdict == 'correct' or q.fixed %}correct{% else %}note{% endif %}">{% if q.verdict == 'correct' or q.fixed %}You got this one! ⭐{% else %}You'll go through this one with Mum or Dad. 💛{% endif %}</p>{% endif %}
 
   {% if not q.finished %}
@@ -16,11 +16,11 @@
     {% if q.options %}
       <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="given" value="{{ o }}" required> {{ o }}</label>{% endfor %}</div>
     {% else %}
-      <input name="given" autocomplete="off" maxlength="300" placeholder="Type your answer" required autofocus>
+      <input name="given" data-voice autocomplete="off" maxlength="300" placeholder="Type or 🎤 say your answer" required autofocus>
     {% endif %}
     <div class="row spaced"><button type="submit">Check my answer</button></div>
   </form>
-  {% for h in q.hints %}<p class="hint">💡 <strong>Hint {{ loop.index }}:</strong> {{ h|md }}</p>{% endfor %}
+  {% for h in q.hints %}<p class="hint" data-speak>💡 <strong>Hint {{ loop.index }}:</strong> {{ h|md }}</p>{% endfor %}
   {% if q.hints|length < max_hints %}
   <form method="post" action="/p/{{ paper.id }}/q/{{ q.id }}/hint" data-busy="Thinking of a hint…"><button class="secondary">💡 Give me a hint</button></form>
   {% endif %}
