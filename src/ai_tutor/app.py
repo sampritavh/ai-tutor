@@ -1,6 +1,5 @@
 """Web app: student pages (reached over the LAN through Caddy) and parent pages (this Mac only)."""
 
-import json
 import logging
 import threading
 import time
@@ -12,10 +11,10 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, db, ingest, maintenance, notify, profiles, render, tutor
+from . import auth, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers
+from .templating import templates
 from .config import config
 
 log = logging.getLogger(__name__)
@@ -26,6 +25,7 @@ HERE = Path(__file__).parent
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     db.init()
+    papers.recover_interrupted()
     maintenance.start_background()
     yield
 
@@ -39,9 +39,7 @@ app.add_middleware(
     same_site="strict",
 )
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
-templates = Jinja2Templates(directory=HERE / "templates")
-templates.env.filters["md"] = render.markdown
-templates.env.filters["fromjson"] = json.loads
+app.include_router(web_papers.router)
 
 _login_failures: dict[str, deque] = defaultdict(deque)
 _send_times: dict[int, deque] = defaultdict(deque)
@@ -133,17 +131,25 @@ def _students(conn):
 def home(request: Request, user=Depends(auth.require_student)):
     if not auth.within_hours(user["id"]):
         return templates.TemplateResponse(request, "resting.html", {"hours": auth.study_hours(user["id"])})
+    young = profiles.for_grade(user["grade"]).young
     with db.tx() as conn:
         shelves = _shelves(conn, user["grade"])
         recent = conn.execute(
             "SELECT * FROM conversations WHERE user_id = ? ORDER BY updated_at DESC LIMIT 12", (user["id"],)
         ).fetchall()
+        my_papers = conn.execute(
+            "SELECT * FROM papers WHERE user_id = ? AND status != 'failed' ORDER BY "
+            "status IN ('submitted', 'done'), id DESC LIMIT 10",
+            (user["id"],),
+        ).fetchall() if young else []
     return templates.TemplateResponse(
         request,
         "home.html",
         {
             "user": user,
-            "young": profiles.for_grade(user["grade"]).young,
+            "young": young,
+            "papers": my_papers,
+            "progress": papers.chapter_progress(user["id"]) if young else [],
             "shelves": shelves,
             "recent": recent,
             "current": db.student_setting(user["id"], "current_chapters", {}),
@@ -235,7 +241,8 @@ def parent_home(request: Request, user=Depends(auth.require_parent)):
     with db.tx() as conn:
         flags = conn.execute(
             "SELECT f.*, c.title AS conv_title, u.username FROM flags f "
-            "LEFT JOIN conversations c ON c.id = f.conversation_id LEFT JOIN users u ON u.id = c.user_id "
+            "LEFT JOIN conversations c ON c.id = f.conversation_id LEFT JOIN papers p ON p.id = f.paper_id "
+            "LEFT JOIN users u ON u.id = COALESCE(c.user_id, p.user_id) "
             "WHERE f.dismissed_at IS NULL ORDER BY f.severity = 'high' DESC, f.id DESC LIMIT 100"
         ).fetchall()
         conversations = conn.execute(
@@ -251,8 +258,14 @@ def parent_home(request: Request, user=Depends(auth.require_parent)):
             "WHERE m.role = 'student' AND m.created_at >= datetime('now', '-14 days') "
             "GROUP BY day, u.username ORDER BY day DESC, u.username"
         ).fetchall()
+        recent_papers = conn.execute(
+            "SELECT p.*, u.username FROM papers p JOIN users u ON u.id = p.user_id "
+            "WHERE p.status != 'failed' ORDER BY p.id DESC LIMIT 8"
+        ).fetchall()
     return templates.TemplateResponse(
-        request, "parent/home.html", {"flags": flags, "conversations": conversations, "usage": usage}
+        request,
+        "parent/home.html",
+        {"flags": flags, "conversations": conversations, "usage": usage, "papers": recent_papers},
     )
 
 

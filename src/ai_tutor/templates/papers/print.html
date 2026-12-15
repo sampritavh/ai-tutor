@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ paper.title }}{% if key %} — Answer key{% endif %}</title>
+  <link rel="stylesheet" href="/static/print.css?v=1">
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/app.js?v=7" defer></script>
+</head>
+<body class="print">
+  <p class="noprint"><button type="button" data-print>🖨️ Print</button></p>
+  <header>
+    <h1>{{ paper.title }}{% if key %} — <em>Answer key</em>{% endif %}</h1>
+    <div class="meta">
+      <span>Name: <strong>{{ name|capitalize }}</strong></span>
+      <span>Date: ____________</span>
+      <span>Marks: _____ / {{ paper.max_score|int }}</span>
+      {% if paper.time_limit_min %}<span>Time: {{ paper.time_limit_min }} min</span>{% endif %}
+    </div>
+  </header>
+  {% for s in sections %}
+  <section>
+    <h2>{{ "ABCDEFG"[loop.index0] }}. {{ s.title }} <span class="marks">({{ s.questions[0].marks|int }} mark{{ 's' if s.questions[0].marks > 1 }} each)</span></h2>
+    <ol start="{{ s.questions[0].position }}">
+    {% for q in s.questions %}
+      <li>
+        <div>{{ q.prompt|md }}</div>
+        {% if q.options %}
+          <ul class="opts">{% for o in q.options %}<li>{{ "abcd"[loop.index0] }}) {{ o }}</li>{% endfor %}</ul>
+        {% elif not key %}
+          <div class="lines">{% for _ in range(1 if s.key == 'fill' else (3 if s.key == 'word' else 2)) %}<span></span>{% endfor %}</div>
+        {% endif %}
+        {% if key %}<div class="key">Answer: <strong>{{ q.answer }}</strong>{% if q.page %} <span>(p. {{ q.page }})</span>{% endif %}</div>{% endif %}
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</body>
+</html>

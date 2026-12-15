@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.title }} · Study Buddy{% endblock %}
+{% block home_href %}/parent{% endblock %}
+{% block nav %}{% include "parent/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="chat-head">
+  <strong>{{ child.username|capitalize }} · {{ paper.title }}</strong>
+  <span class="muted">{{ paper.kind }} · made by {{ 'you' if paper.created_by == 'parent' else 'her' }} · {{ paper.status }}
+  {% if paper.started_at %} · started {{ paper.started_at[11:16] }}{% endif %}{% if paper.submitted_at %} · finished {{ paper.submitted_at[11:16] }} UTC{% endif %}</span>
+</div>
+{% if paper.score is not none %}<p class="notice">Score: <strong>{{ paper.score|round(1)|replace('.0','') }} / {{ paper.max_score|int }}</strong></p>{% endif %}
+{% if paper.error %}<p class="notice error">{{ paper.error }}</p>{% endif %}
+{% for f in flags %}<p class="notice error"><span class="tag {{ f.kind }}">{{ f.kind }}</span> {{ f.detail }} — “{{ f.excerpt[:200] }}”</p>{% endfor %}
+<p><a href="/parent/papers/{{ paper.id }}/print" target="_blank">Print</a> · <a href="/parent/papers/{{ paper.id }}/print?key=1" target="_blank">Print answer key</a></p>
+<section class="card">
+  <table class="table">
+    <tr><th>#</th><th>Question</th><th>Key</th><th>Her answer</th><th></th></tr>
+    {% for q in questions %}
+    <tr>
+      <td>{{ q.position }}</td>
+      <td>{{ q.prompt|md }}{% set opts = q.options|fromjson %}{% if opts %}<div class="muted small">{{ opts|join(' · ') }}</div>{% endif %}
+        {% for h in q.hints|fromjson %}<div class="muted small">💡 {{ h }}</div>{% endfor %}</td>
+      <td>{{ q.answer }}{% if q.page %}<div class="muted small">p. {{ q.page }}</div>{% endif %}</td>
+      <td>{{ q.response or '' }}</td>
+      <td>{% if q.verdict %}<span class="tag {{ 'approved' if q.verdict == 'correct' else 'unsafe' }}">{{ q.verdict }}</span>{% endif %}
+        {% if q.fixed %}<div class="small">fixed later</div>{% elif q.gave_up %}<div class="small">needs you</div>{% endif %}
+        {% if q.attempts > 1 %}<div class="muted small">{{ q.attempts }} tries</div>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

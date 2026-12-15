@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block head %}{% if paper.status == 'generating' %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block nav %}<a href="/">Home</a>{% endblock %}
+{% block main %}
+<section class="card narrow center">
+{% if paper.status == 'generating' %}
+  <h1>✏️ Making your {{ paper.kind }}…</h1>
+  <p>I'm writing questions from your book: <strong>{{ paper.title }}</strong>.</p>
+  <p class="muted">This takes a minute or two. This page will open it by itself when it's ready.</p>
+{% else %}
+  <h1>Oops! 🙈</h1>
+  <p>I couldn't make this {{ paper.kind }}. Try another chapter, or ask Mum or Dad.</p>
+  <p><a href="/">Back home</a></p>
+{% endif %}
+</section>
+{% endblock %}

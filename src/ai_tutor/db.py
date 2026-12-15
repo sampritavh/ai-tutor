@@ -83,9 +83,53 @@ CREATE TABLE IF NOT EXISTS problems (
     created_at TEXT NOT NULL
 );
 
+-- A worksheet (practice, one question at a time, hints allowed) or a test (no hints, marked at the end).
+CREATE TABLE IF NOT EXISTS papers (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    kind TEXT NOT NULL CHECK (kind IN ('worksheet', 'test')),
+    grade INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    title TEXT NOT NULL,
+    book_ids TEXT NOT NULL,         -- JSON list of chapters it covers
+    n_questions INTEGER NOT NULL,
+    time_limit_min INTEGER,         -- tests only; NULL = untimed
+    created_by TEXT NOT NULL CHECK (created_by IN ('parent', 'student')),
+    status TEXT NOT NULL DEFAULT 'generating'
+        CHECK (status IN ('generating', 'failed', 'ready', 'in_progress', 'submitted', 'done')),
+    error TEXT,
+    score REAL,
+    max_score REAL,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    submitted_at TEXT
+);
+
+-- The answer key lives here and is never sent to the student's pages.
+CREATE TABLE IF NOT EXISTS questions (
+    id INTEGER PRIMARY KEY,
+    paper_id INTEGER NOT NULL REFERENCES papers(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    section TEXT NOT NULL,          -- mcq | fill | truefalse | short | word
+    prompt TEXT NOT NULL,
+    options TEXT NOT NULL DEFAULT '[]',
+    answer TEXT NOT NULL,
+    marks REAL NOT NULL,
+    book_id INTEGER REFERENCES books(id),
+    page INTEGER,
+    response TEXT,                  -- her first answer (what the score counts)
+    verdict TEXT CHECK (verdict IN ('correct', 'partial', 'incorrect')),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    hints TEXT NOT NULL DEFAULT '[]',
+    fixed INTEGER NOT NULL DEFAULT 0,   -- got it right later, after a mistake
+    gave_up INTEGER NOT NULL DEFAULT 0  -- used every try; left for a grown-up to go through
+);
+CREATE INDEX IF NOT EXISTS questions_paper ON questions(paper_id, position);
+
 CREATE TABLE IF NOT EXISTS flags (
     id INTEGER PRIMARY KEY,
     conversation_id INTEGER REFERENCES conversations(id) ON DELETE SET NULL,
+    paper_id INTEGER REFERENCES papers(id) ON DELETE SET NULL,
     message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
     kind TEXT NOT NULL,             -- distress | unsafe | jailbreak | off_topic | leak_blocked
     severity TEXT NOT NULL CHECK (severity IN ('low', 'high')),
@@ -125,6 +169,7 @@ _MIGRATIONS = [
     ("users", "grade", "ALTER TABLE users ADD COLUMN grade INTEGER"),
     ("books", "grade", "ALTER TABLE books ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
     ("conversations", "grade", "ALTER TABLE conversations ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
+    ("flags", "paper_id", "ALTER TABLE flags ADD COLUMN paper_id INTEGER REFERENCES papers(id) ON DELETE SET NULL"),
 ]
 
 

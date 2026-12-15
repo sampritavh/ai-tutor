@@ -1,10 +1,6 @@
 """Web-layer tests. No model calls: the tutor turn is stubbed."""
 
-import os
-import tempfile
 from datetime import datetime
-
-os.environ["TUTOR_DATA_DIR"] = tempfile.mkdtemp(prefix="tutor-test-")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,7 +18,8 @@ def setup(monkeypatch):
     app_module._login_failures.clear()
     app_module._send_times.clear()
     with db.tx() as conn:
-        for t in ("flags", "messages", "problems", "conversations", "chunks", "books", "users", "settings"):
+        for t in ("flags", "questions", "papers", "messages", "problems", "conversations", "chunks", "books", "users",
+                  "settings"):
             conn.execute(f"DELETE FROM {t}")
         conn.execute(
             "INSERT INTO books (id, path, sha256, subject, track, chapter_no, title, status, ingested_at) "

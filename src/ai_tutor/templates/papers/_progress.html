@@ -1,0 +1,3 @@
+<div class="dots" aria-label="Progress">
+{% for x in questions %}<a href="/p/{{ paper.id }}?q={{ x.id }}" class="dot {% if x.verdict == 'correct' %}ok{% elif x.fixed %}fixed{% elif x.gave_up %}later{% elif x.verdict %}tried{% endif %}{% if q and x.id == q.id %} current{% endif %}" title="Question {{ x.position }}">{{ x.position }}</a>{% endfor %}
+</div>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block nav %}<a href="/">Home</a>{% endblock %}
+{% block main %}
+<section class="card narrow center">
+  <h1>📝 {{ paper.title }}</h1>
+  <p>{{ questions|length }} questions · {{ paper.max_score|int }} marks{% if paper.time_limit_min %} · {{ paper.time_limit_min }} minutes{% endif %}</p>
+  <p class="muted">In a test there are no hints — just do your best! When you finish, you'll see your score and get to fix any mistakes, with hints.</p>
+  <form method="post" action="/p/{{ paper.id }}/start"><button>Start the test</button></form>
+</section>
+{% endblock %}

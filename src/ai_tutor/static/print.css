@@ -1,0 +1,13 @@
+@page { margin: 16mm 14mm; }
+body.print { font: 13pt/1.5 Georgia, "Times New Roman", serif; color: #000; background: #fff; max-width: 780px; margin: 20px auto; padding: 0 16px; }
+header { border-bottom: 2px solid #000; margin-bottom: 14px; }
+h1 { font-size: 17pt; margin: 0 0 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-bottom: 8px; font-size: 11.5pt; }
+h2 { font-size: 13pt; margin: 18px 0 6px; } .marks { font-weight: normal; font-size: 11pt; }
+ol { padding-left: 1.6em; } ol > li { margin-bottom: 14px; break-inside: avoid; }
+li p { margin: 0; }
+.opts { list-style: none; padding: 4px 0 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 20px; }
+.lines span { display: block; border-bottom: 1px solid #888; height: 26px; }
+.key { margin-top: 3px; color: #145a32; } .key span { color: #555; font-size: 10.5pt; }
+button { font: 12pt system-ui, sans-serif; padding: 6px 14px; cursor: pointer; }
+@media print { .noprint { display: none; } }
