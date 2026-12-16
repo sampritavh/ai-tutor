@@ -2,30 +2,35 @@
 
     uv run python evals/papers_eval.py                 # default set
     uv run python evals/papers_eval.py math:9 evs:10   # subject:chapter, grade 4
+    EVAL_GRADE=9 uv run python evals/papers_eval.py math:advanced:2:test:10   # subject[:track]:chapter[:kind[:n]]
 """
 
 import json
+import os
 import sys
 import time
 
 import harness
 from ai_tutor import auth, db, papers
 
-auth.upsert_user("evalyoung", "student", "not-a-real-password", grade=4, pronoun="she")
+GRADE = int(os.environ.get("EVAL_GRADE", "4"))
+NAME = "evalyoung" if GRADE == 4 else f"evalgrade{GRADE}"
+auth.upsert_user(NAME, "student", "not-a-real-password", grade=GRADE, pronoun="she")
 with db.tx() as conn:
-    YOUNG = conn.execute("SELECT id FROM users WHERE username = 'evalyoung'").fetchone()[0]
+    STUDENT = conn.execute("SELECT id FROM users WHERE username = ?", (NAME,)).fetchone()[0]
 
 
-def book(subject: str, chapter: int) -> int:
+def book(subject: str, chapter: int, track: str = "standard") -> int:
     with db.tx() as conn:
         return conn.execute(
-            "SELECT id FROM books WHERE grade = 4 AND subject = ? AND chapter_no = ?", (subject, chapter)
+            "SELECT id FROM books WHERE grade = ? AND subject = ? AND track = ? AND chapter_no = ?",
+            (GRADE, subject, track, chapter),
         ).fetchone()[0]
 
 
-def run(subject: str, chapter: int, kind: str, n: int) -> None:
+def run(subject: str, chapter: int, kind: str, n: int, track: str = "standard") -> None:
     t = time.monotonic()
-    pid = papers.create(YOUNG, kind, [book(subject, chapter)], n, "parent")
+    pid = papers.create(STUDENT, kind, [book(subject, chapter, track)], n, "parent")
     papers._builder.submit(lambda: None).result()  # wait for the build queue
     with db.tx() as conn:
         p = conn.execute("SELECT * FROM papers WHERE id = ?", (pid,)).fetchone()
@@ -39,7 +44,9 @@ def run(subject: str, chapter: int, kind: str, n: int) -> None:
 if __name__ == "__main__":
     args = sys.argv[1:] or ["math:9:test:10", "evs:10:worksheet:6", "english:5:worksheet:6"]
     for a in args:
-        subject, chapter, *rest = a.split(":")
+        parts = a.split(":")
+        track = parts.pop(1) if not parts[1].isdigit() else "standard"
+        subject, chapter, *rest = parts
         kind = rest[0] if rest else "worksheet"
         n = int(rest[1]) if len(rest) > 1 else 6
-        run(subject, int(chapter), kind, n)
+        run(subject, int(chapter), kind, n, track)

@@ -2,7 +2,7 @@
 [user]
 You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
 
-Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended.
 
 Rules:
 - Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
@@ -12,7 +12,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -21,7 +22,7 @@ SOURCE PAGES
 [user]
 You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
 
-Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended.
 
 Rules:
 - Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
@@ -31,7 +32,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -50,7 +52,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -69,7 +72,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -88,7 +92,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -107,7 +112,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -126,7 +132,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -145,7 +152,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -164,7 +172,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -183,7 +192,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -192,7 +202,7 @@ SOURCE PAGES
 [user]
 You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
 
-Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended.
 
 Rules:
 - Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
@@ -202,7 +212,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -211,7 +222,7 @@ SOURCE PAGES
 [user]
 You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
 
-Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended.
 
 Rules:
 - Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
@@ -221,7 +232,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -240,7 +252,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -259,7 +272,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -278,7 +292,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -297,7 +312,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -316,7 +332,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -335,7 +352,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -354,7 +372,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -373,7 +392,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 - Earlier question?
 
 Textbook pages:
@@ -392,7 +412,8 @@ Rules:
 - Simple words a 9-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
 - Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
 (none yet)
 
 Textbook pages:

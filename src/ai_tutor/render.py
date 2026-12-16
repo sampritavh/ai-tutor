@@ -16,3 +16,8 @@ _md = MarkdownIt("commonmark", {"html": False, "breaks": True}).enable("table").
 
 def markdown(text: str) -> Markup:
     return Markup(_md.render(text))
+
+
+def inline(text: str) -> Markup:
+    """One line of markdown (a multiple-choice option): maths rendered, no surrounding paragraph."""
+    return Markup(_md.renderInline(text))

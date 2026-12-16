@@ -162,8 +162,7 @@ def test_questions_whose_key_does_not_check_out_are_dropped(fake_model):
 def test_older_sister_and_other_children_cannot_use_it():
     pid = make()
     assert student("kid").get(f"/p/{pid}").status_code == 404  # not hers
-    assert student("kid").post("/papers/new", data={"book_id": 1}).status_code == 404  # grade 9: not yet
-    # Nor can she make one from her sister's chapter.
+    # Neither can make one from the other's chapters (book 1 is Grade 9).
     assert student("little").post("/papers/new", data={"book_id": 1}).status_code == 404
 
 
@@ -229,3 +228,30 @@ def test_same_fact_twice_counts_as_a_repeat():
     assert papers.too_similar(q("How do shadows appear at noon?", "They are short"), [q("Shadows at noon are short.", "True")])
     assert not papers.too_similar(q("What is the brightest object in the sky?", "The Sun"),
                                   [q("A device that tells time from shadows is a ____.", "sundial")])
+
+
+def test_grade_9_makes_own_worksheet_but_not_from_grade_4_books():
+    with db.tx() as conn:
+        g4 = conn.execute("SELECT id FROM books WHERE grade = 4 LIMIT 1").fetchone()
+    r = student("kid").post("/papers/new", data={"book_id": 1}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith("/p/")
+    assert g4, "fixture should include a Grade 4 book"
+    assert student("kid").post("/papers/new", data={"book_id": g4[0]}).status_code == 404
+
+
+def test_options_render_maths():
+    from ai_tutor import render
+    assert 'class="math inline"' in render.inline("$x^2 + 1$")
+    assert "<p>" not in render.inline("plain option")
+    assert "&lt;b&gt;" in render.inline("<b>no html</b>")
+
+
+def test_same_sum_in_a_new_story_is_a_repeat():
+    flowers = {"question": "Anvi starts with 45 flowers and doubles them. How many now?", "answer": "90"}
+    cupcakes = {"question": "A baker has 45 cupcakes. If he doubles them, how many will he have?", "answer": "90 cupcakes"}
+    spiders = {"question": "A spider has 8 legs. How many legs do 10 spiders have?", "answer": "80"}
+    plant = {"question": "Height H = 5^x. If H is 125 cm, what is x?", "answer": "3"}
+    power = {"question": "What is x in 7^x = 343?", "answer": "3"}
+    assert papers.too_similar(cupcakes, [flowers])
+    assert not papers.too_similar(spiders, [flowers])
+    assert not papers.same_sum(plant, power)  # same answer, different sum

@@ -14,7 +14,7 @@
   {% if not q.finished %}
   <form method="post" action="/p/{{ paper.id }}/q/{{ q.id }}/answer" class="answer" data-busy="Checking…">
     {% if q.options %}
-      <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="given" value="{{ o }}" required> {{ o }}</label>{% endfor %}</div>
+      <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="given" value="{{ o }}" required> {{ o|mdinline }}</label>{% endfor %}</div>
     {% else %}
       <input name="given" autocomplete="off" maxlength="300" placeholder="Type your answer" required autofocus>
     {% endif %}

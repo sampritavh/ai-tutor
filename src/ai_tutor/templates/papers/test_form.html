@@ -10,7 +10,7 @@
     <div class="tq">
       <div class="prompt" data-speak><strong>{{ q.position }}.</strong> {{ q.prompt|md }} <span class="muted small">({{ q.marks|int }} mark{{ 's' if q.marks > 1 }})</span></div>
       {% if q.options %}
-        <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="q{{ q.id }}" value="{{ o }}"> {{ o }}</label>{% endfor %}</div>
+        <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="q{{ q.id }}" value="{{ o }}"> {{ o|mdinline }}</label>{% endfor %}</div>
       {% else %}
         <input name="q{{ q.id }}" autocomplete="off" maxlength="300" placeholder="Your answer">
       {% endif %}
