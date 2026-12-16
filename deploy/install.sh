@@ -12,6 +12,16 @@ UV="$(command -v uv)"
 CADDY="$(command -v caddy)"
 mkdir -p "$CERTS" "$DATA/logs" "$AGENTS"
 
+# Restart a background service. launchctl's bootout returns before the old copy has fully stopped, and starting
+# it again too soon fails with "Bootstrap failed: 5", so wait for it to go and retry the start.
+restart_agent() {
+  local label="$1" plist="$2" domain="gui/$(id -u)"
+  launchctl bootout "$domain/$label" 2>/dev/null || true
+  for _ in {1..20}; do launchctl print "$domain/$label" >/dev/null 2>&1 || break; sleep 0.5; done
+  for _ in {1..5}; do launchctl bootstrap "$domain" "$plist" 2>/dev/null && return 0; sleep 1; done
+  launchctl bootstrap "$domain" "$plist"   # last try, showing the error
+}
+
 # A private certificate authority just for this app. It is NOT added to this Mac's trust store;
 # only her Chrome needs to trust it (see docs/SETUP.md).
 export CAROOT="$DATA/ca"
@@ -50,8 +60,7 @@ cat > "$AGENTS/com.studybuddy.caddy.plist" <<PLIST
 PLIST
 
 for svc in app caddy; do
-  launchctl bootout "gui/$(id -u)/com.studybuddy.$svc" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$AGENTS/com.studybuddy.$svc.plist"
+  restart_agent "com.studybuddy.$svc" "$AGENTS/com.studybuddy.$svc.plist"
 done
 
 echo "Study Buddy is running."
