@@ -39,7 +39,7 @@ def _sections(qs) -> list[dict]:
     out: list[dict] = []
     for q in qs:
         if not out or out[-1]["key"] != q["section"]:
-            out.append({"key": q["section"], "title": papers.SECTIONS[q["section"]].title, "questions": []})
+            out.append({"key": q["section"], "title": papers.sections()[q["section"]].title, "questions": []})
         out[-1]["questions"].append(q)
     return out
 
@@ -49,9 +49,9 @@ def _can_practise(paper) -> bool:
     return paper["kind"] == "worksheet" or paper["status"] in ("submitted", "done")
 
 
-def _require_young(user):
-    if not profiles.for_grade(user["grade"]).young:
-        raise HTTPException(404)  # worksheets are for the younger grades for now
+def _require_worksheets(user):
+    if not profiles.for_grade(user["grade"]).worksheets:
+        raise HTTPException(404)  # worksheets are switched off for her grade band (content/grades.yaml)
 
 
 def _require_hours(user):
@@ -64,7 +64,7 @@ def _require_hours(user):
 
 @router.post("/papers/new")
 def new_worksheet(book_id: int = Form(...), user=Depends(auth.require_student)):
-    _require_young(user)
+    _require_worksheets(user)
     _require_hours(user)
     if papers.student_papers_today(user["id"]) >= papers.MAX_STUDENT_PAPERS_PER_DAY:
         raise HTTPException(303, headers={"Location": "/?too_many=1"})
@@ -175,7 +175,7 @@ def parent_papers(request: Request, error: str = "", user=Depends(auth.require_p
         children = [
             {"id": s["id"], "name": s["username"], "grade": s["grade"], "shelves": _shelves(conn, s["grade"])}
             for s in _students(conn)
-            if profiles.for_grade(s["grade"]).young
+            if profiles.for_grade(s["grade"]).worksheets
         ]
         rows = conn.execute(
             "SELECT p.*, u.username FROM papers p JOIN users u ON u.id = p.user_id ORDER BY p.id DESC LIMIT 100"

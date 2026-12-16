@@ -1,0 +1,7 @@
+Answer this Grade {{ grade }} question. Use the textbook pages below for what the chapter teaches. Give just the answer, as short as possible. If the question can't be answered from the question itself and what the chapter teaches, answer "unclear".{% if options %}
+Choose one of: {{ options | json }}{% endif %}
+
+Question: {{ question }}
+
+Textbook pages:
+{{ source }}

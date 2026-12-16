@@ -12,6 +12,8 @@ def _env(name: str, default: str) -> str:
 @dataclass(frozen=True)
 class Config:
     data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", str(Path.home() / ".ai-tutor"))))
+    # Shipped wording and teaching data (prompts, grades, curriculum, messages). Overrides go in data_dir/content.
+    content_dir: Path = field(default_factory=lambda: Path(_env("CONTENT_DIR", str(Path(__file__).resolve().parents[2] / "content"))))
     library_dir: Path = field(default_factory=lambda: Path(_env("LIBRARY_DIR", str(Path.home() / "TutorLibrary"))))
     ollama_url: str = field(default_factory=lambda: _env("OLLAMA_URL", "http://127.0.0.1:11434"))
     tutor_model: str = field(default_factory=lambda: _env("MODEL", "gemma4:12b-it-qat"))

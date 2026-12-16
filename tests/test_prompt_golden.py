@@ -164,14 +164,14 @@ def test_worksheet_prompts_and_messages(fake):
     paper = {"id": 1, "grade": 4, "subject": "evs", "kind": "worksheet"}
     log = fake.log
     for kind in ("worksheet", "test"):
-        for key in papers.SECTIONS:
+        for key in papers.sections():
             for subject in ("math", "evs"):
                 p = dict(paper, kind=kind, subject=subject)
-                papers._write_batch(p, papers.SECTIONS[key], 3, "SOURCE PAGES", "Ch 2 Plants", ["Earlier question?"])
-    papers._write_batch(paper, papers.SECTIONS["fill"], 2, "SOURCE PAGES", "Ch 2 Plants", [])
+                papers._write_batch(p, papers.sections()[key], 3, "SOURCE PAGES", "Ch 2 Plants", ["Earlier question?"])
+    papers._write_batch(paper, papers.sections()["fill"], 2, "SOURCE PAGES", "Ch 2 Plants", [])
     mcq = {"question": "Which part takes in water?", "options": ["roots", "leaves", "stem", "flower"], "answer": "roots"}
-    papers._answers_check_out(paper, papers.SECTIONS["mcq"], mcq, "SOURCE PAGES")
-    papers._answers_check_out(paper, papers.SECTIONS["short"], dict(mcq, options=[]), "SOURCE PAGES")
+    papers._answers_check_out(paper, papers.sections()["mcq"], mcq, "SOURCE PAGES")
+    papers._answers_check_out(paper, papers.sections()["short"], dict(mcq, options=[]), "SOURCE PAGES")
     papers.mark("evs", 4, "short", "What do roots do?", "take in water", "drink water")
     papers.mark("math", 4, "word", "How many crayons?", "48 crayons", "forty eight")
 

@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers
+from . import auth, content, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers
 from .templating import templates
 from .config import config
 
@@ -24,6 +24,7 @@ HERE = Path(__file__).parent
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    content.check()  # a broken edit in content/ stops start-up with a clear message
     db.init()
     papers.recover_interrupted()
     maintenance.start_background()
@@ -105,7 +106,8 @@ def logout(request: Request):
     return RedirectResponse("/parent/login" if auth.is_local(request) else "/login", status_code=303)
 
 
-SUBJECT_ORDER = {s: i for i, s in enumerate(profiles.SUBJECT_NAMES)}
+def _subject_order(subject: str) -> int:
+    return list(profiles.subject_names()).index(subject) if subject in profiles.subject_names() else 99
 
 
 def _shelves(conn, grade: int) -> list[dict]:
@@ -118,9 +120,9 @@ def _shelves(conn, grade: int) -> list[dict]:
     shelves: dict[str, dict] = {}
     for r in rows:
         key = f"{r['subject']}:{r['track']}"
-        label = profiles.SUBJECT_NAMES[r["subject"]].split(" (")[0] + (" · Advanced" if r["track"] == "advanced" else "")
+        label = profiles.short_subject(r["subject"]) + (" · Advanced" if r["track"] == "advanced" else "")
         shelves.setdefault(key, {"key": key, "label": label, "subject": r["subject"], "chapters": []})["chapters"].append(r)
-    return sorted(shelves.values(), key=lambda s: (SUBJECT_ORDER.get(s["subject"], 99), s["key"].endswith("advanced")))
+    return sorted(shelves.values(), key=lambda s: (_subject_order(s["subject"]), s["key"].endswith("advanced")))
 
 
 def _students(conn):
@@ -131,7 +133,7 @@ def _students(conn):
 def home(request: Request, user=Depends(auth.require_student)):
     if not auth.within_hours(user["id"]):
         return templates.TemplateResponse(request, "resting.html", {"hours": auth.study_hours(user["id"])})
-    young = profiles.for_grade(user["grade"]).young
+    profile = profiles.for_grade(user["grade"])
     with db.tx() as conn:
         shelves = _shelves(conn, user["grade"])
         recent = conn.execute(
@@ -141,15 +143,16 @@ def home(request: Request, user=Depends(auth.require_student)):
             "SELECT * FROM papers WHERE user_id = ? AND status != 'failed' ORDER BY "
             "status IN ('submitted', 'done'), id DESC LIMIT 10",
             (user["id"],),
-        ).fetchall() if young else []
+        ).fetchall() if profile.worksheets else []
     return templates.TemplateResponse(
         request,
         "home.html",
         {
             "user": user,
-            "young": young,
+            "young": profile.young,
+            "worksheets": profile.worksheets,
             "papers": my_papers,
-            "progress": papers.chapter_progress(user["id"]) if young else [],
+            "progress": papers.chapter_progress(user["id"]) if profile.worksheets else [],
             "shelves": shelves,
             "recent": recent,
             "current": db.student_setting(user["id"], "current_chapters", {}),
@@ -193,7 +196,7 @@ def chat_page(request: Request, cid: int, user=Depends(auth.require_student)):
     return templates.TemplateResponse(
         request,
         "chat.html",
-        {"conv": conv, "messages": messages, "subjects": tutor.SUBJECT_NAMES, "young": profiles.for_grade(conv["grade"]).young},
+        {"conv": conv, "messages": messages, "subjects": profiles.subject_names(), "young": profiles.for_grade(conv["grade"]).young},
     )
 
 
@@ -285,7 +288,7 @@ def parent_conversation(request: Request, cid: int, user=Depends(auth.require_pa
     return templates.TemplateResponse(
         request,
         "parent/conversation.html",
-        {"conv": conv, "messages": messages, "problems": problems, "flags": flags, "subjects": tutor.SUBJECT_NAMES},
+        {"conv": conv, "messages": messages, "problems": problems, "flags": flags, "subjects": profiles.subject_names()},
     )
 
 

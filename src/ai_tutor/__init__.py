@@ -15,6 +15,7 @@ def main() -> None:
     sub.add_parser("scan", help="index new or changed textbook chapters")
     sub.add_parser("approve-all", help="make every pending chapter visible to the student")
     sub.add_parser("serve", help="run the web app")
+    sub.add_parser("check-content", help="check the prompts and teaching data in content/ (and your overrides)")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -45,6 +46,13 @@ def main() -> None:
         with db.tx() as conn:
             n = conn.execute("UPDATE books SET status = 'approved' WHERE status = 'pending'").rowcount
         print(f"Approved {n} chapters.")
+    elif args.cmd == "check-content":
+        from . import content
+        from .config import config
+
+        content.check()
+        print(f"Content OK: {config.content_dir}" + (f" with overrides from {config.data_dir / 'content'}"
+                                                     if (config.data_dir / "content").is_dir() else ""))
     elif args.cmd == "serve":
         import uvicorn
 

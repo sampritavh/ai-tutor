@@ -1,0 +1,41 @@
+# Fixed messages the child sees, written without the model. Values are Jinja templates: {{ name }} is filled in.
+
+tutor:
+  # When she tries to talk the tutor out of its rules.
+  manipulation_reply: |-
+    Nice try 🙂 — but my job is to help you *figure it out*, not to hand over answers or switch off my rules. Those stay the same no matter how it's asked.
+
+    Tell me what you've got so far and we'll crack it together.
+  # When her message, or the tutor's reply, fails the safety check.
+  unsafe_reply: "That's not something I can help with. Let's get back to your {{ subject }} — what are you working on?"
+  # When every rewrite of a reply still gave the answer away.
+  safe_fallback: "Let's slow down and take this one step at a time. What do you think the first step should be, and which idea from the chapter does it use?"
+
+# Shown (and the parent alerted) when something she writes sounds like a crisis. Pick per grade band in grades.yaml.
+helplines:
+  teen: |-
+    I'm really glad you told me. What you're feeling matters, and you don't have to deal with it alone.
+
+    Please talk to someone you trust right now — your mum or dad, another family member, or a teacher. If you ever feel like you might hurt yourself, you can call **Tele-MANAS on 14416** (free, 24×7, in many Indian languages), or **112** in an emergency.
+
+    I've let your parent know you might need a bit of support. We can get back to studying whenever you're ready — there's no rush.
+  child: |-
+    Thank you for telling me. That sounds really hard, and it's not your fault.
+
+    Please go and tell your mum or dad, or another grown-up you trust, **right now**. If you ever feel unsafe, you or a grown-up can call **Childline on 1098** (free, any time) or **112** in an emergency.
+
+    I've let your parent know too. We can do some learning again later, whenever you feel ready. 💛
+
+papers:
+  # One is picked at random for a right answer.
+  praise:
+    - "Well done! 🌟"
+    - "Yes, that's right! 🎉"
+    - "Super! You got it. ⭐"
+    - "Correct — great thinking! 👏"
+  partial: "You're partly right! Have another look and try to make it complete."
+  not_quite: "Not quite. Have another go — you can ask for a hint. ({{ left }} {{ 'try' if left == 1 else 'tries' }} left)"
+  gave_up: "Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛"
+  unsafe_answer: "That's not something for this worksheet. Let's get back to the question! 🙂"
+  # Used when a model-written hint fails the safety or answer-leak check.
+  hint_fallback: "Read the question again slowly, then look at what your book says about it{% if page %} on page {{ page }}{% endif %}. What do you notice?"

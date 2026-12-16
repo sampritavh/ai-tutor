@@ -1,0 +1,31 @@
+# How the tutor adapts to a child's grade. The first band whose up_to_grade is at or above her grade applies.
+
+bands:
+  - name: young
+    up_to_grade: 5
+    young: true               # cheerful, simpler wording on her pages
+    worksheets: true          # worksheets and tests are offered
+    subjects: [math, evs, english]
+    max_hints: 2              # hints before a worked similar example
+    max_words: 80             # longest tutor reply
+    helpline: child           # key in messages.yaml → helplines
+    # {{ age }} is filled in (grade + 5).
+    style: "She is about {{ age }} years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols."
+    # What each hint should do, in order. Needs exactly max_hints steps.
+    hint_ladder:
+      - "a gentle nudge: remind her of the idea, with a tiny everyday example"
+      - "a strong hint: walk her up to the step she's stuck on, but stop before the result"
+
+  - name: older
+    up_to_grade: 12
+    young: false
+    worksheets: false
+    subjects: [math, science]
+    max_hints: 3
+    max_words: 150
+    helpline: teen
+    style: "Write in simple English. Use LaTeX in $...$ for maths."
+    hint_ladder:
+      - "a gentle nudge: point to the relevant idea or formula"
+      - "a clearer hint: name the method and the first step"
+      - "a strong hint: walk her up to the step she's stuck on, but stop before the result"
