@@ -126,14 +126,15 @@ def _shelves(conn, grade: int) -> list[dict]:
 
 
 def _students(conn):
-    return conn.execute("SELECT id, username, grade FROM users WHERE role = 'student' ORDER BY grade DESC, username").fetchall()
+    return conn.execute(
+        "SELECT id, username, grade, pronoun FROM users WHERE role = 'student' ORDER BY grade DESC, username").fetchall()
 
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request, user=Depends(auth.require_student)):
     if not auth.within_hours(user["id"]):
         return templates.TemplateResponse(request, "resting.html", {"hours": auth.study_hours(user["id"])})
-    profile = profiles.for_grade(user["grade"])
+    profile = profiles.for_user(user)
     with db.tx() as conn:
         shelves = _shelves(conn, user["grade"])
         recent = conn.execute(
@@ -309,7 +310,8 @@ def library(request: Request, user=Depends(auth.require_parent)):
     return templates.TemplateResponse(
         request,
         "parent/library.html",
-        {"books": books, "scan": _scan_state, "library_dir": config.library_dir, "unsorted": ingest.unsorted_pdfs()},
+        {"books": books, "scan": _scan_state, "library_dir": config.library_dir, "unsorted": ingest.unsorted_pdfs(),
+         "subject_keys": list(profiles.subject_names())},
     )
 
 
@@ -354,6 +356,8 @@ def settings_page(request: Request, user=Depends(auth.require_parent), saved: in
                 "id": s["id"],
                 "name": s["username"],
                 "grade": s["grade"],
+                "pronoun": s["pronoun"],
+                "worksheets": profiles.for_grade(s["grade"]).worksheets,
                 "hours": auth.study_hours(s["id"]),
                 "shelves": _shelves(conn, s["grade"]),
                 "current": db.student_setting(s["id"], "current_chapters", {}),
@@ -366,6 +370,7 @@ def settings_page(request: Request, user=Depends(auth.require_parent), saved: in
         {
             "children": children,
             "days": auth.DAYS,
+            "pronouns": profiles.PRONOUNS,
             "ntfy_topic": notify.ntfy_topic(),
             "ntfy_enabled": db.get_setting("ntfy_enabled", True),
             "saved": saved,
@@ -380,6 +385,10 @@ async def save_settings(request: Request, user=Depends(auth.require_parent)):
         students = _students(conn)
     for s in students:
         p = f"s{s['id']}_"
+        grade, pronoun = form.get(f"{p}grade", ""), form.get(f"{p}pronoun", "")
+        if grade.isdigit() and 1 <= int(grade) <= 12 and pronoun in profiles.PRONOUNS:
+            with db.tx() as conn:
+                conn.execute("UPDATE users SET grade = ?, pronoun = ? WHERE id = ?", (int(grade), pronoun, s["id"]))
         hours = {}
         for d in auth.DAYS:
             start, end = form.get(f"{p}{d}_start", ""), form.get(f"{p}{d}_end", "")

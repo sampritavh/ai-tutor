@@ -1,26 +1,53 @@
-# How the tutor adapts to a child's grade. The first band whose up_to_grade is at or above her grade applies.
+# How the tutor adapts to a child's grade. The first band whose up_to_grade is at or above the child's grade applies.
+# Subjects per grade are in curriculum.yaml.
+#
+# In style and hint_ladder, {{ age }} (grade + 5) and the pronoun forms ({{ kid.they }}, {{ kid.them }}, {{ kid.their }},
+# see pronouns.yaml) are filled in.
 
 bands:
-  - name: young
-    up_to_grade: 5
-    young: true               # cheerful, simpler wording on her pages
+  - name: early               # Grades 1–2, about 6–7 years old
+    up_to_grade: 2
+    young: true               # cheerful, simpler wording on the child's pages
     worksheets: true          # worksheets and tests are offered
-    subjects: [math, evs, english]
+    worksheet_sections: [mcq, truefalse, fill]  # tapping and one-word answers only; leave out to allow all
     max_hints: 2              # hints before a worked similar example
-    max_words: 80             # longest tutor reply
+    max_words: 50             # longest tutor reply
     helpline: child           # key in messages.yaml → helplines
-    # {{ age }} is filled in (grade + 5).
-    style: "She is about {{ age }} years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols."
+    style: "{{ kid.They }} {{ kid.is_ }} about {{ age }} years old and still learning to read. Use very short sentences and only simple, everyday words. Use examples {{ kid.they }} can see or touch: toys, fruit, family, animals, counting fingers. Be warm and cheerful and praise {{ kid.their }} effort. At most one emoji per reply. Write numbers as digits and maths with simple symbols."
     # What each hint should do, in order. Needs exactly max_hints steps.
     hint_ladder:
-      - "a gentle nudge: remind her of the idea, with a tiny everyday example"
-      - "a strong hint: walk her up to the step she's stuck on, but stop before the result"
+      - "a gentle nudge: remind {{ kid.them }} of the idea, with a tiny everyday example"
+      - "a strong hint: walk {{ kid.them }} up to the step {{ kid.they }}{{ kid.is_short }} stuck on, but stop before the result"
 
-  - name: older
+  - name: young               # Grades 3–5
+    up_to_grade: 5
+    young: true
+    worksheets: true
+    max_hints: 2
+    max_words: 80
+    helpline: child
+    style: "{{ kid.They }} {{ kid.is_ }} about {{ age }} years old. Use short sentences and everyday words {{ kid.they }} already know{{ kid.s }}. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise {{ kid.their }} effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols."
+    hint_ladder:
+      - "a gentle nudge: remind {{ kid.them }} of the idea, with a tiny everyday example"
+      - "a strong hint: walk {{ kid.them }} up to the step {{ kid.they }}{{ kid.is_short }} stuck on, but stop before the result"
+
+  - name: middle              # Grades 6–7
+    up_to_grade: 7
+    young: false
+    worksheets: true
+    max_hints: 3
+    max_words: 110
+    helpline: child
+    style: "{{ kid.They }} {{ kid.is_ }} about {{ age }} years old. Use clear, simple English and short paragraphs. Use examples from everyday life in India. Encourage {{ kid.their }} reasoning and praise good thinking. Write maths with simple symbols; use LaTeX in $...$ only for fractions, powers or equations."
+    hint_ladder:
+      - "a gentle nudge: point to the relevant idea, with an everyday example"
+      - "a clearer hint: name the method and the first step"
+      - "a strong hint: walk {{ kid.them }} up to the step {{ kid.they }}{{ kid.is_short }} stuck on, but stop before the result"
+
+  - name: older               # Grade 8 and up: chat tutor only
     up_to_grade: 12
     young: false
     worksheets: false
-    subjects: [math, science]
     max_hints: 3
     max_words: 150
     helpline: teen
@@ -28,4 +55,4 @@ bands:
     hint_ladder:
       - "a gentle nudge: point to the relevant idea or formula"
       - "a clearer hint: name the method and the first step"
-      - "a strong hint: walk her up to the step she's stuck on, but stop before the result"
+      - "a strong hint: walk {{ kid.them }} up to the step {{ kid.they }}{{ kid.is_short }} stuck on, but stop before the result"

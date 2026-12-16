@@ -35,15 +35,19 @@ def session_secret() -> str:
     return path.read_text().strip()
 
 
-def upsert_user(username: str, role: str, password: str, grade: int | None = None) -> None:
+def upsert_user(username: str, role: str, password: str, grade: int | None = None, pronoun: str | None = None) -> None:
+    """Create a user, or reset the password (and grade). The pronoun is only changed when one is given."""
     if role == "student" and grade is None:
         raise ValueError("a student needs a grade")
+    if pronoun is not None and pronoun not in ("she", "he", "they"):
+        raise ValueError("pronoun must be she, he or they")
     with db.tx() as conn:
         conn.execute(
-            "INSERT INTO users (username, role, grade, pw_hash, created_at) VALUES (?, ?, ?, ?, ?) "
+            "INSERT INTO users (username, role, grade, pronoun, pw_hash, created_at) VALUES (?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(username) DO UPDATE SET pw_hash = excluded.pw_hash, role = excluded.role, "
-            "grade = excluded.grade",
-            (username, role, grade if role == "student" else None, hash_password(password), db.now()),
+            "grade = excluded.grade, pronoun = COALESCE(?, pronoun)",
+            (username, role, grade if role == "student" else None, pronoun or "they", hash_password(password), db.now(),
+             pronoun),
         )
 
 

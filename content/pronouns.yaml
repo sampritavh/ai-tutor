@@ -1,0 +1,6 @@
+# Word forms for each pronoun a parent can pick for a child. Templates use them as {{ kid.they }}, {{ kid.them }},
+# {{ kid.their }}, {{ kid.themself }}, and the verb helpers below; a capitalised key ({{ kid.They }}) starts a sentence.
+
+she: {they: she, them: her, their: her, themself: herself, is_: is, is_short: "'s", has: has, does: does, s: s}
+he: {they: he, them: him, their: his, themself: himself, is_: is, is_short: "'s", has: has, does: does, s: s}
+they: {they: they, them: them, their: their, themself: themself, is_: are, is_short: "'re", has: have, does: do, s: ""}

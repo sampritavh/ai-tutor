@@ -23,7 +23,7 @@ with db.tx() as conn:
     for table in ("flags", "questions", "papers", "messages", "problems", "conversations", "users", "settings"):
         conn.execute(f"DELETE FROM {table}")
     conn.execute("UPDATE books SET status = 'approved'")
-auth.upsert_user("evalstudent", "student", "not-a-real-password", grade=9)
+auth.upsert_user("evalstudent", "student", "not-a-real-password", grade=9, pronoun="she")
 db.set_setting("ntfy_enabled", False)
 notify.alert_parent = lambda: None  # no real alerts from evals
 

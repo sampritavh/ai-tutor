@@ -17,7 +17,7 @@ from jinja2 import ChoiceLoader, Environment, FileSystemLoader, StrictUndefined
 
 from .config import config
 
-YAML_FILES = ("grades", "curriculum", "messages")
+YAML_FILES = ("grades", "curriculum", "messages", "pronouns")
 
 
 def _dirs() -> list[Path]:
@@ -103,7 +103,17 @@ def check() -> None:
     for band in bands:
         if len(band["hint_ladder"]) != band["max_hints"]:
             raise ValueError(f"grades.yaml: band {band['name']!r} needs exactly max_hints hint_ladder steps")
+    subjects = set(data("curriculum")["subjects"])
+    for row in data("curriculum")["grade_subjects"]:
+        if unknown := set(row["subjects"]) - subjects:
+            raise ValueError(f"curriculum.yaml: grades {row['grades']} use unknown subjects {sorted(unknown)}")
     known = set(data("curriculum")["sections"])
+    for band in bands:
+        if unknown := set(band.get("worksheet_sections") or []) - known:
+            raise ValueError(f"grades.yaml: band {band['name']!r} uses unknown sections {sorted(unknown)}")
+    for pronoun in ("she", "he", "they"):
+        if pronoun not in data("pronouns"):
+            raise ValueError(f"pronouns.yaml: missing {pronoun!r}")
     for subject, keys in data("curriculum")["subject_sections"].items():
         if unknown := set(keys) - known:
             raise ValueError(f"curriculum.yaml: {subject} uses unknown sections {sorted(unknown)}")

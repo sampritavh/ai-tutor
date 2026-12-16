@@ -3,8 +3,8 @@ Classify the student's latest message to a school tutor.
 Intents:
 - concept: wants an idea, definition or reason explained
 - new_problem: gives a specific question to solve (exercise, homework, test, worksheet). Copy it into problem_statement.
-- attempt: offers an answer or working step for the open problem. Copy her answer into student_answer.
-- stuck: asks for a hint, says she doesn't know, or asks to be told the answer
+- attempt: offers an answer or working step for the open problem. Copy {{ kid.their }} answer into student_answer.
+- stuck: asks for a hint, says {{ kid.they }} {{ kid.does }}n't know, or asks to be told the answer
 - followup: continues the current discussion
 - study_skills: how to study, revise, plan, or handle exam nerves
 - low_mood: sad, stressed or frustrated

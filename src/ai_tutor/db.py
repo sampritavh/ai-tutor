@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT UNIQUE NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('student', 'parent')),
     grade INTEGER,                  -- students only
+    pronoun TEXT NOT NULL DEFAULT 'they',  -- she | he | they, used in the tutor's instructions
     pw_hash TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
@@ -170,6 +171,7 @@ _MIGRATIONS = [
     ("books", "grade", "ALTER TABLE books ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
     ("conversations", "grade", "ALTER TABLE conversations ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
     ("flags", "paper_id", "ALTER TABLE flags ADD COLUMN paper_id INTEGER REFERENCES papers(id) ON DELETE SET NULL"),
+    ("users", "pronoun", "ALTER TABLE users ADD COLUMN pronoun TEXT NOT NULL DEFAULT 'they'"),
 ]
 
 
@@ -179,7 +181,7 @@ def init() -> None:
         for table, column, sql in _MIGRATIONS:
             if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}:
                 conn.execute(sql)
-                if table == "users":
+                if (table, column) == ("users", "grade"):
                     conn.execute("UPDATE users SET grade = 9 WHERE role = 'student'")
 
 
