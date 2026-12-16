@@ -186,10 +186,25 @@ def _words(q: dict) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", text) if w not in _STOP and len(w) > 1}
 
 
+def _number_set(text: str) -> set[str]:
+    return set(_numbers(text))
+
+
+def same_sum(q: dict, other: dict) -> bool:
+    """The same calculation in a new story ("double 45 flowers", "double 45 cupcakes"): same answer, same numbers."""
+    a, b = _number_set(str(q["answer"])), _number_set(str(other["answer"]))
+    if not a or a != b:
+        return False
+    mine, theirs = _number_set(q["question"]), _number_set(other["question"])
+    return bool(mine) and (mine <= theirs or theirs <= mine)
+
+
 def too_similar(q: dict, chosen: list[dict], threshold: float = 0.6) -> bool:
     """Same fact asked twice (e.g. a fill-in and a true/false about one sentence) counts as a repeat."""
     mine = _words(q)
     for other in chosen:
+        if same_sum(q, other):
+            return True
         theirs = _words(other)
         if mine and theirs and len(mine & theirs) / min(len(mine), len(theirs)) >= threshold:
             return True

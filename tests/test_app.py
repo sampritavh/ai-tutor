@@ -237,7 +237,7 @@ def test_new_students_default_to_they_and_password_reset_keeps_pronoun():
 
 def test_worksheets_by_grade():
     from ai_tutor import profiles
-    assert [profiles.for_grade(g).worksheets for g in (1, 2, 4, 6, 7, 8, 9)] == [True] * 5 + [False] * 2
+    assert all(profiles.for_grade(g).worksheets for g in (1, 2, 4, 6, 7, 8, 9, 12))
     assert profiles.for_grade(1).worksheet_sections == ("mcq", "truefalse", "fill")
     assert profiles.subjects_for(7) == ("math", "science", "social_science", "english")
     assert profiles.subjects_for(9) == ("math", "science")

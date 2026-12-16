@@ -27,7 +27,7 @@
       <li>
         <div>{{ q.prompt|md }}</div>
         {% if q.options %}
-          <ul class="opts">{% for o in q.options %}<li>{{ "abcd"[loop.index0] }}) {{ o }}</li>{% endfor %}</ul>
+          <ul class="opts">{% for o in q.options %}<li>{{ "abcd"[loop.index0] }}) {{ o|mdinline }}</li>{% endfor %}</ul>
         {% elif not key %}
           <div class="lines">{% for _ in range(1 if s.key == 'fill' else (3 if s.key == 'word' else 2)) %}<span></span>{% endfor %}</div>
         {% endif %}

@@ -47,7 +47,7 @@ bands:
   - name: older               # Grade 8 and up: chat tutor only
     up_to_grade: 12
     young: false
-    worksheets: false
+    worksheets: true
     max_hints: 3
     max_words: 150
     helpline: teen

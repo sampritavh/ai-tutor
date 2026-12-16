@@ -36,7 +36,7 @@ sections:
     title: Choose the correct answer
     marks: 1
     weight: 3                 # share of the questions
-    how: "a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly."
+    how: "a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended."
   fill:
     title: Fill in the blanks
     marks: 1
