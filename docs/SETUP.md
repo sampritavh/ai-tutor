@@ -1,9 +1,10 @@
 # Study Buddy — setup
 
-Everything runs on the MacBook. Her Ubuntu desktop only needs Chrome.
+Everything runs on one Mac: the AI models, the app and all the children's data. By default children use it in a
+browser on that Mac. Optionally, other computers at home (any OS, with Chrome) can use it over HTTPS:
 
 ```
-her Chrome ──HTTPS :8443──▶ Caddy ──▶ app (127.0.0.1:8765) ──▶ Ollama (127.0.0.1:11434)
+child's Chrome ──HTTPS :8443──▶ Caddy ──▶ app (127.0.0.1:8765) ──▶ Ollama (127.0.0.1:11434)
                                        ▲
 your browser on this Mac ──http://localhost:8765/parent
 ```
@@ -11,53 +12,64 @@ your browser on this Mac ──http://localhost:8765/parent
 Ollama and the app listen on this Mac only. The only thing on the network is Caddy, and Caddy
 returns 404 for every `/parent` page.
 
-## One-time, on the Mac
+## Install (one Mac)
 
-1. **Accounts**, from the repo (`~/projects/ai-tutor`):
+```bash
+./install.sh
+```
+
+It checks the Mac, installs uv and Ollama with Homebrew, downloads the AI models (about 13 GB), starts Study Buddy
+as a background service that comes back after every restart, and opens the setup page in your browser. There you
+create the parent account and the children's accounts, then upload chapter PDFs on the Library page. Running it
+again is safe: it updates the code and models and keeps accounts, books and settings.
+
+Children use http://localhost:8765 in a browser on this Mac. Parent pages are at http://localhost:8765/parent and
+need the parent password. Add children, change their grade, pronoun, password and study hours on the Settings page.
+
+What each grade gets (set in `content/grades.yaml`):
+
+| Grades | Tutor | Worksheets & tests |
+|---|---|---|
+| 1–2 | very simple words, 2 hints, Childline 1098 | yes: multiple choice, true/false, fill in the blank |
+| 3–5 | simple words, 2 hints, Childline 1098 | yes |
+| 6–7 | clear English, 3 hints, Childline 1098 | yes |
+| 8 and up | 3 hints, Tele-MANAS 14416 | yes |
+
+Accounts can also be made in Terminal (for example after a forgotten parent password):
+
+```bash
+uv run ai-tutor add-user <name> --role student --grade 4 --pronoun she
+```
+
+```bash
+uv run ai-tutor add-user parent --role parent
+```
+
+**Phone alerts** (optional): if a child seems upset or keeps trying to get around the rules, Study Buddy can ping your
+phone. Install the *ntfy* app, subscribe to the topic shown on the parent Settings page, and press *Send a test alert*.
+
+## Optional: children on other computers at home
+
+1. **Start the HTTPS proxy as well** (re-run if the Mac's Wi-Fi IP ever changes):
 
    ```bash
-   uv run ai-tutor add-user parent --role parent
+   ./install.sh --home-network
    ```
 
-   One student account per child, with their school grade and how the tutor should refer to them
-   (`she`, `he` or `they`). Both can be changed later on the parent Settings page.
-
-   ```bash
-   uv run ai-tutor add-user <name> --role student --grade 4 --pronoun she
-   ```
-
-   What each grade gets (set in `content/grades.yaml`):
-
-   | Grades | Tutor | Worksheets & tests |
-   |---|---|---|
-   | 1–2 | very simple words, 2 hints, Childline 1098 | yes: multiple choice, true/false, fill in the blank |
-   | 3–5 | simple words, 2 hints, Childline 1098 | yes |
-   | 6–7 | clear English, 3 hints, Childline 1098 | yes |
-   | 8 and up | 3 hints, Tele-MANAS 14416 | no |
-
-2. **Start the services** (re-run if the Mac's Wi-Fi IP ever changes):
-
-   ```bash
-   ./deploy/install.sh
-   ```
-
-3. **Keep the Mac awake while plugged in.** This only changes behaviour on the charger; on battery
+2. **Keep the Mac awake while plugged in.** This only changes behaviour on the charger; on battery
    it still sleeps normally:
 
    ```bash
    sudo pmset -c sleep 0
    ```
 
-4. **Turn on the firewall**: System Settings → Network → Firewall → on. When macOS asks whether
+3. **Turn on the firewall**: System Settings → Network → Firewall → on. When macOS asks whether
    `caddy` may accept incoming connections, choose **Allow**. Nothing else needs to be reachable.
 
-5. **Give the Mac a fixed IP on your router** (DHCP reservation for this Mac's Wi-Fi). Otherwise
+4. **Give the Mac a fixed IP on your router** (DHCP reservation for this Mac's Wi-Fi). Otherwise
    her bookmark breaks when the IP changes.
 
-6. **Phone alerts**: install the *ntfy* app, subscribe to the topic shown on the parent Settings
-   page, and press *Send a test alert*.
-
-## One-time, on her Ubuntu desktop (Chrome)
+### On the other computer (Chrome)
 
 Copy `~/.ai-tutor/study-buddy-ca.pem` from the Mac to her desktop (USB stick or email). It's the
 public certificate only. Never copy anything from `~/.ai-tutor/ca/` or `~/.ai-tutor/certs/` — those
@@ -91,7 +103,7 @@ browser would swap between her login and yours. No certificate is needed: nothin
 **If she ever uses it on her own:** give her **her own macOS account** (System Settings → Users & Groups → Add User, type *Standard*) rather than
 using yours. That keeps your files, Terminal and the tutor's database out of reach, and lets you add Screen Time limits.
 
-In her account:
+This needs the HTTPS proxy, so install with `./install.sh --home-network`. Then, in her account:
 
 1. Copy `~/.ai-tutor/study-buddy-ca.pem` from your account to hers (AirDrop to yourself, or a USB stick), and
    double-click it. Keychain Access opens and adds it to her **login** keychain.
@@ -104,7 +116,12 @@ On her own account, use `https://localhost:8443`, not `:8765`: it goes through C
 
 ## Textbooks for each grade
 
-One folder per grade, one subfolder per subject, with the NCERT chapter PDFs inside:
+The easy way: parent pages → **Library** → pick the grade and subject → choose the chapter PDFs → **Upload**, then
+**Approve** the chapters once they're indexed. Download NCERT books from ncert.nic.in (Textbooks → class → book →
+download the chapters, or the whole book as a zip and unzip it).
+
+Uploads are saved into one folder per grade, one subfolder per subject, and you can also copy PDFs there directly
+and press **Rescan**:
 
 ```
 ~/TutorLibrary/Class2/math/             Grade 2 Maths chapter PDFs

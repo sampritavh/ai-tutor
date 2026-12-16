@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth, content, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers
+from . import auth, content, db, ingest, maintenance, notify, papers, profiles, tutor, web_papers, web_setup
 from .templating import templates
 from .config import config
 
@@ -41,6 +41,7 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 app.include_router(web_papers.router)
+app.include_router(web_setup.router)
 
 _login_failures: dict[str, deque] = defaultdict(deque)
 _send_times: dict[int, deque] = defaultdict(deque)
@@ -49,6 +50,13 @@ _scan_state = {"running": False, "last": None}
 
 @app.middleware("http")
 async def _headers(request: Request, call_next):
+    path = request.url.path
+    if (path == "/" or path == "/login" or path.startswith("/parent")) and web_setup.needs_setup():
+        # Fresh install: on this computer go to setup; over the network there's nothing to sign in to yet.
+        if auth.is_local(request):
+            return RedirectResponse("/setup", status_code=303)
+        return HTMLResponse("<p>Study Buddy isn't set up yet. A parent needs to finish setup on the computer it runs on.</p>",
+                            status_code=503)
     resp = await call_next(request)
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["X-Content-Type-Options"] = "nosniff"
@@ -311,24 +319,37 @@ def library(request: Request, user=Depends(auth.require_parent)):
         request,
         "parent/library.html",
         {"books": books, "scan": _scan_state, "library_dir": config.library_dir, "unsorted": ingest.unsorted_pdfs(),
-         "subject_keys": list(profiles.subject_names())},
+         "subject_keys": list(profiles.subject_names()), "labels": content.data("curriculum").get("labels", {}),
+         "grades": _student_grades()},
     )
+
+
+def _student_grades() -> list[int]:
+    with db.tx() as conn:
+        return [r[0] for r in conn.execute("SELECT DISTINCT grade FROM users WHERE role = 'student' ORDER BY grade")]
+
+
+def start_scan() -> None:
+    """Index new or changed chapters in the background (the Library page shows progress)."""
+    if _scan_state["running"]:
+        return
+
+    def run():
+        _scan_state["running"] = True
+        try:
+            _scan_state["last"] = ingest.scan()
+        except Exception as e:
+            log.exception("library scan failed")
+            _scan_state["last"] = {"error": str(e)}
+        finally:
+            _scan_state["running"] = False
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 @app.post("/parent/library/scan")
 def scan_library(user=Depends(auth.require_parent)):
-    if not _scan_state["running"]:
-        def run():
-            _scan_state["running"] = True
-            try:
-                _scan_state["last"] = ingest.scan()
-            except Exception as e:
-                log.exception("library scan failed")
-                _scan_state["last"] = {"error": str(e)}
-            finally:
-                _scan_state["running"] = False
-
-        threading.Thread(target=run, daemon=True).start()
+    start_scan()
     return RedirectResponse("/parent/library", status_code=303)
 
 
@@ -374,6 +395,7 @@ def settings_page(request: Request, user=Depends(auth.require_parent), saved: in
             "ntfy_topic": notify.ntfy_topic(),
             "ntfy_enabled": db.get_setting("ntfy_enabled", True),
             "saved": saved,
+            "error": request.session.pop("settings_error", None),
         },
     )
 

@@ -3,6 +3,24 @@
 {% block home_href %}/parent{% endblock %}
 {% block nav %}{% include "parent/_nav.html" %}{% endblock %}
 {% block main %}
+{% if request.query_params.get('welcome') %}
+<section class="card notice">
+  <h2>Accounts created 🎉 Next: textbooks</h2>
+  <p>Study Buddy only teaches from the chapters you add here. Download your children's NCERT textbooks as chapter PDFs
+     from the NCERT website (ncert.nic.in → Textbooks → pick the class and book → download each chapter, or the whole book as a zip and unzip it),
+     then upload them below. Each new chapter stays hidden from the children until you press Approve.</p>
+</section>{% endif %}
+{% if request.query_params.get('uploaded') is not none %}<p class="notice">{{ request.query_params.get('uploaded') }} PDF(s) saved. Indexing them now: this takes a minute or two per book; refresh to see them.</p>{% endif %}
+<section class="card">
+  <h2>Add chapter PDFs</h2>
+  <form method="post" action="/parent/library/upload" enctype="multipart/form-data" class="row">
+    <label>Grade <select name="grade" required>{% for g in range(1, 13) %}<option value="{{ g }}" {% if grades and g == grades[0] %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+    <label>Subject <select name="subject" required>{% for key in subject_keys %}<option value="{{ key }}">{{ labels.get(key, key) }}</option>{% endfor %}</select></label>
+    <label>Chapter PDFs <input type="file" name="files" accept="application/pdf,.pdf" multiple required></label>
+    <button type="submit">Upload</button>
+  </form>
+  <p class="muted small">Upload one subject at a time. One PDF per chapter works best; NCERT's file names (for example <code>demm101.pdf</code>) keep the chapters in order.</p>
+</section>
 <section class="card">
   <h2>Textbook library</h2>
   <p class="muted">Add PDFs under <code>{{ library_dir }}</code>, then rescan. One folder per grade and subject, for example <code>Class4/math/</code>, <code>Class4/evs/</code>, <code>Class6/social_science/</code>; another book series for a grade goes in <code>Class9/advanced/math/</code>. Subject folders: {% for key in subject_keys %}<code>{{ key }}</code>{{ ", " if not loop.last }}{% endfor %}. Each child only ever sees chapters for their own grade, and new chapters stay hidden until you approve them.</p>
@@ -10,7 +28,8 @@
   <div class="row">
     <form method="post" action="/parent/library/scan"><button {% if scan.running %}disabled{% endif %}>{{ 'Scanning… (refresh)' if scan.running else 'Rescan library' }}</button></form>
     <form method="post" action="/parent/library/approve-all"><button class="secondary">Approve all pending</button></form>
-    {% if scan.last %}<span class="muted">Last scan: {{ scan.last }}</span>{% endif %}
+    {% if scan.last %}<span class="muted">Last scan: {% if scan.last.error %}failed ({{ scan.last.error }}){% else %}{{ scan.last.chapters }} chapters found, {{ scan.last.changed }} new or changed{% endif %}</span>
+    {% for k, v in scan.last.items() if k not in ('chapters', 'changed', 'error') %}<p class="notice small">{{ k|capitalize }}: {{ v|join(', ') }}</p>{% endfor %}{% endif %}
   </div>
   <table class="table">
     <tr><th>Grade</th><th>Track</th><th>Subject</th><th>Ch</th><th>Title</th><th>Chunks</th><th>Status</th><th></th></tr>

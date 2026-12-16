@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Set up · Study Buddy{% endblock %}
+{% block main %}
+<section class="card">
+  <h1>Welcome to Study Buddy 👋</h1>
+  <p>Study Buddy runs entirely on this computer: your children's conversations, worksheets and answers never leave it.
+     It's a hobby project shared as-is, so please sit with younger children while they use it, and check the
+     parent pages now and then.</p>
+  {% if errors %}<div class="error"><p>Please fix:</p><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+</section>
+<form method="post" action="/setup">
+<section class="card">
+  <h2>1. Your parent account</h2>
+  <p class="muted small">For the parent pages: conversations, flags, worksheets, textbooks and settings. They only open on this computer.</p>
+  <div class="grid">
+    <label>Username <input name="parent_username" value="{{ form.parent_username or '' }}" autocomplete="username" required></label>
+    <label>Password (8+ characters) <input name="parent_password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Password again <input name="parent_password2" type="password" autocomplete="new-password" minlength="8" required></label>
+  </div>
+</section>
+<section class="card">
+  <h2>2. Your children</h2>
+  <p class="muted small">Each child signs in with their own username and password. Leave rows empty if you have fewer children; you can add more later in Settings.
+     Study Buddy is made mainly for Grades 1–7; older children can use it too.</p>
+  <table class="table">
+    <tr><th>Username</th><th>Grade</th><th>The tutor calls them</th><th>Password (8+ characters)</th></tr>
+    {% for i in rows %}
+    <tr>
+      <td><input name="child{{ i }}_name" value="{{ form['child' ~ i ~ '_name'] or '' }}" placeholder="{{ 'e.g. asha' if i == 1 else '' }}"></td>
+      <td><select name="child{{ i }}_grade"><option value="">—</option>{% for g in range(1, 13) %}<option value="{{ g }}" {% if form['child' ~ i ~ '_grade'] == g|string %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></td>
+      <td><select name="child{{ i }}_pronoun"><option value="">—</option>{% for p in pronouns %}<option value="{{ p }}" {% if form['child' ~ i ~ '_pronoun'] == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></td>
+      <td><input name="child{{ i }}_password" type="password" autocomplete="new-password"></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card">
+  <h2>3. Next: textbooks</h2>
+  <p class="muted small">After this you'll add your children's NCERT chapter PDFs. Study Buddy teaches from those books only.</p>
+  <button type="submit">Create accounts</button>
+</section>
+</form>
+{% endblock %}
