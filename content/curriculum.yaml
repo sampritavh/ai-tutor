@@ -1,10 +1,28 @@
 # The school curriculum: subject names, textbook series, and how worksheets are laid out.
 
+# Subject keys are also the textbook folder names: Class<N>/<key>/ in the library.
 subjects:
   math: Mathematics
   science: Science
   evs: EVS (Environmental Studies)
   english: English
+  social_science: Social Science
+
+# How each subject is named in the label at the top of every textbook passage given to the model.
+labels:
+  math: Maths
+  science: Science
+  evs: EVS
+  english: English
+  social_science: Social Science
+
+# Subjects for each grade (a number or a range). NCERT: The World Around Us (EVS) runs from Grade 3 to 5;
+# Science and Social Science start in Grade 6.
+grade_subjects:
+  - {grades: "1-2", subjects: [math, english]}
+  - {grades: "3-5", subjects: [math, evs, english]}
+  - {grades: "6-8", subjects: [math, science, social_science, english]}
+  - {grades: "9-12", subjects: [math, science]}
 
 # Textbook series. {{ grade }} is filled in.
 tracks:
@@ -33,7 +51,7 @@ sections:
     title: Answer in a word or a sentence
     marks: 2
     weight: 2
-    how: "a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list."
+    how: "a question {{ kid.they }} can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list."
   word:
     title: Solve these
     marks: 3
@@ -41,8 +59,10 @@ sections:
     how: 'a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.'
 
 # Which sections each subject's worksheets use, in order. Subjects not listed use evs's.
+# A grade band in grades.yaml can narrow this with worksheet_sections.
 subject_sections:
   math: [mcq, fill, short, word]
   evs: [mcq, fill, truefalse, short]
   english: [mcq, fill, truefalse, short]
   science: [mcq, fill, truefalse, short]
+  social_science: [mcq, fill, truefalse, short]

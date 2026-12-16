@@ -12,6 +12,7 @@ def main() -> None:
     u.add_argument("username")
     u.add_argument("--role", choices=["student", "parent"], required=True)
     u.add_argument("--grade", type=int, choices=range(1, 13), metavar="1-12", help="school grade (students only)")
+    u.add_argument("--pronoun", choices=["she", "he", "they"], help="how the tutor refers to the child (students only)")
     sub.add_parser("scan", help="index new or changed textbook chapters")
     sub.add_parser("approve-all", help="make every pending chapter visible to the student")
     sub.add_parser("serve", help="run the web app")
@@ -36,7 +37,7 @@ def main() -> None:
         pw = getpass.getpass(f"Password for {args.username}: ")
         if len(pw) < 8 or pw != getpass.getpass("Again: "):
             raise SystemExit("Passwords must match and be at least 8 characters.")
-        auth.upsert_user(name, args.role, pw, grade)
+        auth.upsert_user(name, args.role, pw, grade, args.pronoun if args.role == "student" else None)
         print(f"Saved {args.role} '{name}'" + (f" (Grade {grade})." if args.role == "student" else "."))
     elif args.cmd == "scan":
         from . import ingest

@@ -42,7 +42,7 @@ def fake_model(monkeypatch):
         prompt = messages[-1]["content"]
         if schema is papers.BATCH_SCHEMA:
             count = int(re.search(r"Write (\d+) questions", prompt).group(1))
-            section = next(k for k, s in papers.sections().items() if s.how in prompt)
+            section = next(k for k, s in papers.sections().items() if s.how.split("{{")[0] in prompt)
             return {"questions": [fake_question(section, i) for i in range(count)]}
         if schema is papers.ANSWER_SCHEMA:
             q = re.search(r"Question: (.*)", prompt).group(1).strip()

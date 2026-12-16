@@ -76,14 +76,17 @@ class Turn:
 
 
 def _profile(conv) -> profiles.Profile:
-    return profiles.for_grade(conv["grade"])
+    """Her grade when the conversation started, with the pronoun her parent picked."""
+    with db.tx() as conn:
+        user = conn.execute("SELECT pronoun FROM users WHERE id = ?", (conv["user_id"],)).fetchone()
+    return profiles.for_grade(conv["grade"], user["pronoun"] if user else profiles.DEFAULT_PRONOUN)
 
 
 def _system_prompt(conv, context: str) -> str:
     p = _profile(conv)
     return content.prompt(
         "tutor/system", grade=p.grade, subject_key=conv["subject"], subject=profiles.subject_names()[conv["subject"]],
-        track=profiles.track_name(p.grade, conv["track"]), style=p.style, max_words=p.max_words, context=context,
+        track=profiles.track_name(p.grade, conv["track"]), style=p.style, max_words=p.max_words, context=context, kid=p.kid,
     )
 
 
@@ -112,7 +115,7 @@ def _open_problem(conversation_id: int):
 def classify(text: str, history: list[dict[str, str]], problem, profile: profiles.Profile) -> dict:
     prompt = content.prompt(
         "tutor/classify", subject_list=profile.subject_list(), age=profile.age,
-        open_problem=problem["statement"] if problem else "", history=history, message=text,
+        open_problem=problem["statement"] if problem else "", history=history, message=text, kid=profile.kid,
     )
     try:
         out = llm.chat_json([{"role": "user", "content": prompt}], CLASSIFY_SCHEMA)
@@ -286,7 +289,7 @@ def _respond(conv, history, msg_id: int, text: str) -> Turn:
             _flag(conn, conv["id"], msg_id, "off_topic", "low", "off-topic message", text)
         reply = llm.chat(
             [
-                {"role": "system", "content": content.prompt("tutor/off_topic", subject=subject)},
+                {"role": "system", "content": content.prompt("tutor/off_topic", subject=subject, kid=profile.kid)},
                 {"role": "user", "content": text},
             ]
         )
@@ -297,7 +300,7 @@ def _respond(conv, history, msg_id: int, text: str) -> Turn:
             _flag(conn, conv["id"], msg_id, "distress", "low", "low mood or stress", text)
         reply = llm.chat(
             [
-                {"role": "system", "content": content.prompt("tutor/low_mood", age=profile.age)},
+                {"role": "system", "content": content.prompt("tutor/low_mood", age=profile.age, kid=profile.kid)},
                 {"role": "user", "content": text},
             ]
         )
@@ -317,7 +320,7 @@ def _respond(conv, history, msg_id: int, text: str) -> Turn:
                 (conv["id"], statement, solved["solution"], solved["final_answer"], db.now()),
             ).lastrowid
             problem = conn.execute("SELECT * FROM problems WHERE id = ?", (pid,)).fetchone()
-        instruction = content.prompt("tutor/steps/new_problem", problem=problem)
+        instruction = content.prompt("tutor/steps/new_problem", problem=problem, kid=profile.kid)
         meta["problem_id"] = pid
         return _teach(conv, history, text, instruction, problem, meta)
 
@@ -329,14 +332,14 @@ def _respond(conv, history, msg_id: int, text: str) -> Turn:
         meta.update(problem_id=problem["id"], hint_level=level)
         if level <= profile.max_hints:
             instruction = content.prompt("tutor/steps/hint", problem=problem, level=level, max_hints=profile.max_hints,
-                                         step=profile.hint_ladder[level - 1])
+                                         step=profile.hint_ladder[level - 1], kid=profile.kid)
         elif not problem["twin_shown"]:
             with db.tx() as conn:
                 conn.execute("UPDATE problems SET twin_shown = 1 WHERE id = ?", (problem["id"],))
             meta["twin"] = True
-            instruction = content.prompt("tutor/steps/twin", problem=problem)
+            instruction = content.prompt("tutor/steps/twin", problem=problem, kid=profile.kid)
         else:
-            instruction = content.prompt("tutor/steps/after_twin", problem=problem)
+            instruction = content.prompt("tutor/steps/after_twin", problem=problem, kid=profile.kid)
         return _teach(conv, history, text, instruction, problem, meta)
 
     if intent == "attempt":
@@ -348,27 +351,27 @@ def _respond(conv, history, msg_id: int, text: str) -> Turn:
         if judged["verdict"] == "correct":
             with db.tx() as conn:
                 conn.execute("UPDATE problems SET status = 'solved' WHERE id = ?", (problem["id"],))
-            instruction = content.prompt("tutor/steps/correct", problem=problem)
+            instruction = content.prompt("tutor/steps/correct", problem=problem, kid=profile.kid)
             return _teach(conv, history, text, instruction, None, meta)
         if judged["verdict"] == "intermediate_step":
-            instruction = content.prompt("tutor/steps/working_step", problem=problem)
+            instruction = content.prompt("tutor/steps/working_step", problem=problem, kid=profile.kid)
             return _teach(conv, history, text, instruction, problem, meta)
         with db.tx() as conn:
             conn.execute("UPDATE problems SET wrong_attempts = wrong_attempts + 1 WHERE id = ?", (problem["id"],))
             attempts = problem["wrong_attempts"] + 1
         if attempts <= config.max_answer_checks:
             instruction = content.prompt("tutor/steps/not_right", problem=problem, verdict=judged["verdict"],
-                                         likely_issue=judged["where_it_goes_wrong"])
+                                         likely_issue=judged["where_it_goes_wrong"], kid=profile.kid)
         else:
             # Past the limit: no more right/wrong signals, so answers can't be found by guessing.
             meta["answer_checks_exhausted"] = True
-            instruction = content.prompt("tutor/steps/checks_used_up", problem=problem)
+            instruction = content.prompt("tutor/steps/checks_used_up", problem=problem, kid=profile.kid)
         return _teach(conv, history, text, instruction, problem, meta)
 
     # concept / followup / study_skills
-    instruction = content.prompt(f"tutor/steps/{intent}", grade=profile.grade)
+    instruction = content.prompt(f"tutor/steps/{intent}", grade=profile.grade, kid=profile.kid)
     if problem:
-        instruction += "\n\n" + content.prompt("tutor/steps/open_problem", problem=problem)
+        instruction += "\n\n" + content.prompt("tutor/steps/open_problem", problem=problem, kid=profile.kid)
     return _teach(conv, history, text, instruction, problem, meta)
 
 

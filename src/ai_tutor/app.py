@@ -133,7 +133,7 @@ def _students(conn):
 def home(request: Request, user=Depends(auth.require_student)):
     if not auth.within_hours(user["id"]):
         return templates.TemplateResponse(request, "resting.html", {"hours": auth.study_hours(user["id"])})
-    profile = profiles.for_grade(user["grade"])
+    profile = profiles.for_user(user)
     with db.tx() as conn:
         shelves = _shelves(conn, user["grade"])
         recent = conn.execute(

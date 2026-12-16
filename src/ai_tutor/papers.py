@@ -77,10 +77,13 @@ MARK_SCHEMA = {
 # ---------------------------------------------------------------- building a paper
 
 
-def section_counts(subject: str, n: int) -> dict[str, int]:
-    """Split n questions across the subject's sections, CBSE style: more short items, fewer long ones."""
+def section_counts(subject: str, n: int, allowed: tuple[str, ...] | None = None) -> dict[str, int]:
+    """Split n questions across the subject's sections, CBSE style: more short items, fewer long ones.
+    `allowed` (from the grade band) narrows the question types, e.g. no written answers in Grade 1."""
     layout = subject_sections()
     keys = layout.get(subject, layout["evs"])
+    if allowed:
+        keys = [k for k in keys if k in allowed] or [allowed[0]]
     weights = [sections()[k].weight for k in keys]
     counts = {k: max(1, round(n * w / sum(weights))) for k, w in zip(keys, weights)}
     # Nudge the total to exactly n, adjusting the biggest sections first.
@@ -115,12 +118,22 @@ def _source_text(book_ids: list[int], limit: int = SOURCE_CHARS, seed: int = 0) 
     return "\n\n---\n\n".join(picked)[: limit + 2000]
 
 
+def _profile(paper) -> profiles.Profile:
+    """The grade the paper was set for, with the pronoun the parent picked for the child."""
+    pronoun = profiles.DEFAULT_PRONOUN
+    if "user_id" in paper.keys():
+        with db.tx() as conn:
+            row = conn.execute("SELECT pronoun FROM users WHERE id = ?", (paper["user_id"],)).fetchone()
+        pronoun = row["pronoun"] if row else pronoun
+    return profiles.for_grade(paper["grade"], pronoun)
+
+
 def _write_batch(paper, section: Section, count: int, source: str, chapters: str, avoid: list[str]) -> list[dict]:
-    p = profiles.for_grade(paper["grade"])
+    p = _profile(paper)
     prompt = content.prompt(
         "papers/write_questions", kind=paper["kind"], grade=p.grade, age=p.age,
-        subject=profiles.subject_names()[paper["subject"]], chapters=chapters, count=count, how=section.how,
-        avoid=avoid, source=source,
+        subject=profiles.subject_names()[paper["subject"]], chapters=chapters, count=count,
+        how=content.render(section.how, kid=p.kid), avoid=avoid, source=source, kid=p.kid,
     )
     try:
         out = llm.chat_json([{"role": "user", "content": prompt}], BATCH_SCHEMA, temperature=0.7, max_tokens=2500)
@@ -192,7 +205,8 @@ def _answers_check_out(paper, section: Section, q: dict, source: str) -> bool:
     except Exception:
         log.warning("answer check failed")
         return False
-    return mark(paper["subject"], paper["grade"], section.key, q["question"], q["answer"], got) == "correct"
+    return mark(paper["subject"], paper["grade"], section.key, q["question"], q["answer"], got,
+                kid=_profile(paper).kid) == "correct"
 
 
 def build(paper_id: int) -> None:
@@ -210,7 +224,8 @@ def build(paper_id: int) -> None:
         chosen: list[tuple[Section, dict]] = []
         avoid: list[str] = []
         picked: list[dict] = []
-        for i, (key, count) in enumerate(section_counts(paper["subject"], paper["n_questions"]).items()):
+        allowed = _profile(paper).worksheet_sections
+        for i, (key, count) in enumerate(section_counts(paper["subject"], paper["n_questions"], allowed).items()):
             section = sections()[key]
             kept: list[dict] = []
             for attempt in range(3):  # top up if the checker threw questions away
@@ -314,7 +329,7 @@ def _numbers(s: str) -> list[str]:
     return [n.lstrip("0") or "0" for n in re.findall(r"\d+(?:\.\d+)?", s.replace(",", ""))]
 
 
-def mark(subject: str, grade: int, section: str, question: str, answer: str, given: str) -> str:
+def mark(subject: str, grade: int, section: str, question: str, answer: str, given: str, kid=None) -> str:
     given = (given or "").strip()
     if not given:
         return "incorrect"
@@ -325,7 +340,8 @@ def mark(subject: str, grade: int, section: str, question: str, answer: str, giv
     if _numbers(answer) and _numbers(given) == _numbers(answer):
         return "correct"  # same numbers: "48" for "48 crayons" is right; the unit isn't a trap
     prompt = content.prompt("papers/mark_answer", grade=grade, subject=profiles.short_subject(subject),
-                            question=question, answer=answer, given=given)
+                            question=question, answer=answer, given=given,
+                            kid=kid or profiles.pronoun_forms(profiles.DEFAULT_PRONOUN))
     try:
         return llm.chat_json([{"role": "user", "content": prompt}], MARK_SCHEMA)["verdict"]
     except Exception:
@@ -339,7 +355,7 @@ def _score(verdict: str, marks: float) -> float:
 
 def _flag_and_check_wellbeing(paper, text: str) -> str | None:
     """Her typed answers get the same wellbeing and safety checks as chat. Returns a reply to show instead."""
-    profile = profiles.for_grade(paper["grade"])
+    profile = _profile(paper)
     if safety.distress_level(text) == "high":
         _flag(paper["id"], "distress", "high", "possible crisis language in an answer", text)
         notify.alert_parent()
@@ -377,7 +393,7 @@ def answer_question(paper, q, given: str) -> Feedback:
     given = given.strip()[:300]
     if reply := _flag_and_check_wellbeing(paper, given):
         return Feedback(None, reply, False)
-    verdict = mark(paper["subject"], paper["grade"], q["section"], q["prompt"], q["answer"], given)
+    verdict = mark(paper["subject"], paper["grade"], q["section"], q["prompt"], q["answer"], given, kid=_profile(paper).kid)
     first = q["response"] is None
     attempts = q["attempts"] + 1
     with db.tx() as conn:
@@ -399,7 +415,7 @@ def answer_question(paper, q, given: str) -> Feedback:
 
 def hint(paper, q) -> str:
     """The next hint on the ladder, checked so it never gives the answer away."""
-    profile = profiles.for_grade(paper["grade"])
+    profile = _profile(paper)
     hints = json.loads(q["hints"])
     level = len(hints) + 1
     if level > profile.max_hints:
@@ -412,7 +428,7 @@ def hint(paper, q) -> str:
     prompt = content.prompt(
         "papers/hint", grade=profile.grade, style=profile.style, question=q["prompt"], options=json.loads(q["options"]),
         answer=q["answer"], response=q["response"], level=level, max_hints=profile.max_hints,
-        step=profile.hint_ladder[level - 1], section=q["section"], context=context,
+        step=profile.hint_ladder[level - 1], section=q["section"], context=context, kid=profile.kid,
     )
     text = llm.chat([{"role": "user", "content": prompt}], temperature=0.4, max_tokens=300)
     safe = not _hint_leaks(text, q) and safety.guard(q["prompt"], text).safe
@@ -439,9 +455,11 @@ def submit_test(paper, responses: dict[int, str]) -> None:
     free_text = " \n".join(responses.get(q["id"], "") for q in qs if q["section"] not in ("mcq", "truefalse"))
     _flag_and_check_wellbeing(paper, free_text)  # flags and alerts; the test is still marked
 
+    kid = _profile(paper).kid
+
     def one(q):
         given = responses.get(q["id"], "").strip()[:300]
-        return q, given, mark(paper["subject"], paper["grade"], q["section"], q["prompt"], q["answer"], given)
+        return q, given, mark(paper["subject"], paper["grade"], q["section"], q["prompt"], q["answer"], given, kid=kid)
 
     results = list(_marker.map(one, qs))
     with db.tx() as conn:

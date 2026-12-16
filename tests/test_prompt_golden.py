@@ -74,8 +74,8 @@ def fake(monkeypatch):
             conn.execute(f"DELETE FROM {t}")
         conn.execute("INSERT INTO books (id, path, sha256, grade, subject, track, chapter_no, title, status, ingested_at) "
                      "VALUES (1, 'x', 'x', 9, 'math', 'standard', 4, 'Identities', 'approved', '')")
-    auth.upsert_user("older", "student", "pw-older-1", grade=9)
-    auth.upsert_user("younger", "student", "pw-younger-1", grade=4)
+    auth.upsert_user("older", "student", "pw-older-1", grade=9, pronoun="she")
+    auth.upsert_user("younger", "student", "pw-younger-1", grade=4, pronoun="she")
     m = FakeModel()
     monkeypatch.setattr(llm, "chat", m.chat)
     monkeypatch.setattr(llm, "chat_json", m.chat_json)
@@ -161,7 +161,10 @@ def test_younger_child_turns(fake):
 
 
 def test_worksheet_prompts_and_messages(fake):
-    paper = {"id": 1, "grade": 4, "subject": "evs", "kind": "worksheet"}
+    with db.tx() as conn:
+        younger = conn.execute("SELECT id FROM users WHERE username = 'younger'").fetchone()[0]
+    paper = {"id": 1, "user_id": younger, "grade": 4, "subject": "evs", "kind": "worksheet"}
+    her = papers._profile(paper).kid
     log = fake.log
     for kind in ("worksheet", "test"):
         for key in papers.sections():
@@ -172,8 +175,8 @@ def test_worksheet_prompts_and_messages(fake):
     mcq = {"question": "Which part takes in water?", "options": ["roots", "leaves", "stem", "flower"], "answer": "roots"}
     papers._answers_check_out(paper, papers.sections()["mcq"], mcq, "SOURCE PAGES")
     papers._answers_check_out(paper, papers.sections()["short"], dict(mcq, options=[]), "SOURCE PAGES")
-    papers.mark("evs", 4, "short", "What do roots do?", "take in water", "drink water")
-    papers.mark("math", 4, "word", "How many crayons?", "48 crayons", "forty eight")
+    papers.mark("evs", 4, "short", "What do roots do?", "take in water", "drink water", kid=her)
+    papers.mark("math", 4, "word", "How many crayons?", "48 crayons", "forty eight", kid=her)
 
     for section, options, page in (("truefalse", ["True", "False"], 3), ("mcq", mcq["options"], None),
                                    ("short", [], 3)):
@@ -201,3 +204,32 @@ def test_worksheet_prompts_and_messages(fake):
     log.append(f"########## unsafe -> {papers.answer_question(paper, q, 'some unsafe long answer')}")
     log.append(f"########## grade 9 distress -> {papers._flag_and_check_wellbeing(dict(paper, grade=9), 'I want to die')}")
     check("papers", "\n".join(log))
+
+
+def test_new_grades_and_pronouns(fake):
+    """A Grade 2 boy and a Grade 7 child who uses 'they': read these recordings for grammar after wording changes."""
+    auth.upsert_user("small", "student", "pw-small-1", grade=2, pronoun="he")
+    auth.upsert_user("middle", "student", "pw-middle-1", grade=7, pronoun="they")
+    for username, grade, subject in (("small", 2, "math"), ("middle", 7, "social_science")):
+        cid = conversation(username, grade, subject)
+        turn(fake, cid, "what is this?")
+        turn(fake, cid, "how do I do question 3?", "new_problem", statement="Question 3 from the book.")
+        for _ in range(4):
+            turn(fake, cid, "help", "stuck")
+        turn(fake, cid, "is it 7?", "attempt", answer="7", verdict="incorrect")
+        turn(fake, cid, "I feel so stressed", "low_mood")
+        turn(fake, cid, "let's talk about games", "off_topic")
+        turn(fake, cid, "sad words", guard_in=safety.Verdict(False, ["S11"]))
+        fake.guard_in = safety.Verdict(True, [])
+        with db.tx() as conn:
+            uid = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()[0]
+        paper = {"id": 1, "user_id": uid, "grade": grade, "subject": subject, "kind": "worksheet"}
+        allowed = papers._profile(paper).worksheet_sections
+        fake.log.append(f"########## worksheet sections for Grade {grade}: {papers.section_counts(subject, 10, allowed)}")
+        for key in papers.section_counts(subject, 10, allowed):
+            papers._write_batch(paper, papers.sections()[key], 2, "SOURCE PAGES", "Ch 1", [])
+        q = {"id": 1, "book_id": 1, "page": 3, "section": "short", "prompt": "Q?", "answer": "A",
+             "options": "[]", "response": None, "hints": "[]", "attempts": 0}
+        papers.hint(paper, q)
+        papers.mark(subject, grade, "short", "Q?", "A", "B", kid=papers._profile(paper).kid)
+    check("new_grades_and_pronouns", "\n".join(fake.log))
