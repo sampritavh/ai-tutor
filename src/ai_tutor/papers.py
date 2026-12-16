@@ -132,7 +132,7 @@ def _write_batch(paper, section: Section, count: int, source: str, chapters: str
     p = _profile(paper)
     prompt = content.prompt(
         "papers/write_questions", kind=paper["kind"], grade=p.grade, age=p.age,
-        subject=profiles.subject_names()[paper["subject"]], chapters=chapters, count=count,
+        subject=profiles.subject_names()[paper["subject"]], subject_key=paper["subject"], chapters=chapters, count=count,
         how=content.render(section.how, kid=p.kid), avoid=avoid, source=source, kid=p.kid,
     )
     try:
@@ -148,6 +148,15 @@ def _write_batch(paper, section: Section, count: int, source: str, chapters: str
     return good
 
 
+def _already_in_order(answer: str) -> bool:
+    """True for an ordering answer ("A, B, C, D" or "A. … B. … C. …") that is just the order it was printed in."""
+    if re.fullmatch(r"\(?[A-E]\)?(?:\s*(?:,|-|→|then|and)\s*\(?[A-E]\)?){2,4}\.?", answer.strip()):
+        letters = re.findall(r"[A-E]", answer)
+    else:
+        letters = re.findall(r"(?:^|\s)([A-E])[.)]\s", answer)
+    return len(letters) >= 3 and letters == sorted(letters)
+
+
 def _clean(q: dict, section: Section) -> dict | None:
     if not isinstance(q, dict):
         return None
@@ -156,6 +165,8 @@ def _clean(q: dict, section: Section) -> dict | None:
     options = [str(o).strip() for o in (q.get("options") or []) if str(o).strip()]
     if not text or not answer or len(text) > 400:
         return None
+    if _already_in_order(answer):
+        return None  # "put these events in order" whose right answer is A, B, C, D: guessable without reading
     if section.key == "mcq":
         if len(options) != 4 or len(set(map(_norm, options))) != 4:
             return None
@@ -165,13 +176,15 @@ def _clean(q: dict, section: Section) -> dict | None:
         answer = match[0]
         random.shuffle(options)
     elif section.key == "truefalse":
-        if _norm(answer) not in ("true", "false"):
-            return None
+        if _norm(answer) not in ("true", "false") or text.rstrip().endswith("?"):
+            return None  # a true/false item has to be a statement, not a "why …?" question
         answer, options = answer.strip().capitalize(), ["True", "False"]
     else:
         options = []
         if section.key == "fill" and "__" not in text:
             return None
+        if re.fullmatch(r"[A-Za-z]{4,}", answer) and re.search(rf"\b{re.escape(answer)}\b", text, re.I):
+            return None  # the answer word is already printed in the question
     return {"question": text, "options": options, "answer": answer,
             "chapter": q.get("chapter"), "page": q.get("page")}
 

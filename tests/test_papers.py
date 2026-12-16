@@ -255,3 +255,32 @@ def test_same_sum_in_a_new_story_is_a_repeat():
     assert papers.too_similar(cupcakes, [flowers])
     assert not papers.too_similar(spiders, [flowers])
     assert not papers.same_sum(plant, power)  # same answer, different sum
+
+
+def test_badly_shaped_questions_are_dropped():
+    s = papers.sections()
+    tf_question = {"question": "Why did the children include Prakash?", "answer": "True"}
+    tf_statement = {"question": "Prakash was new to the village.", "answer": "True"}
+    in_question = {"question": "The story calls the edge of the field the 'boundary'. The edge is called a ____.",
+                   "answer": "boundary"}
+    fine_fill = {"question": "The animals felt ashamed because of their ____.", "answer": "greed"}
+    in_order = {"question": "Put in order: A. ill B. ate C. ashamed D. rain", "answer": "A, B, C, D"}
+    jumbled = {"question": "Put in order: A. rain B. ill C. ate D. ashamed", "answer": "B, C, D, A"}
+    assert papers._clean(tf_question, s["truefalse"]) is None
+    assert papers._clean(tf_statement, s["truefalse"])
+    assert papers._clean(in_question, s["fill"]) is None
+    assert papers._clean(fine_fill, s["fill"])
+    assert papers._clean(in_order, s["short"]) is None
+    assert papers._clean(jumbled, s["short"])
+    assert papers._clean({"question": "What is 12 x 4?", "answer": "48"}, s["short"])  # numbers unaffected
+
+
+def test_ordering_already_in_order_is_dropped_for_mcq_too():
+    s = papers.sections()
+    opts = ["B. saw fort A. read paper C. sarees D. plan", "C. sarees A. read paper B. saw fort D. plan",
+            "D. plan B. saw fort A. read paper C. sarees", "A. read paper B. saw fort C. sarees D. plan"]
+    mcq = {"question": "Which is the correct order of events?", "options": opts, "answer": opts[3]}
+    assert papers._clean(mcq, s["mcq"]) is None
+    good = {"question": "Which is the correct order?", "options": opts, "answer": opts[1]}
+    assert papers._clean(good, s["mcq"])
+    assert not papers._already_in_order("Answer: The animals ate. Then the stag fell ill.")
