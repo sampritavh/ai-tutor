@@ -3,7 +3,8 @@
 {% block home_href %}/parent{% endblock %}
 {% block nav %}{% include "parent/_nav.html" %}{% endblock %}
 {% block main %}
-{% if saved == 1 %}<p class="notice">Saved.</p>{% elif saved == 2 %}<p class="notice">Test alert sent.</p>{% endif %}
+{% if saved == 1 %}<p class="notice">Saved.</p>{% elif saved == 2 %}<p class="notice">Test alert sent.</p>{% elif saved == 3 %}<p class="notice">Child added. They can sign in now; add their textbooks in the Library.</p>{% elif saved == 4 %}<p class="notice">Password changed.</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
 <form method="post" action="/parent/settings">
 {% for child in children %}{% set p = 's' ~ child.id ~ '_' %}
 <h2>{{ child.name|capitalize }} · Grade {{ child.grade }}</h2>
@@ -36,7 +37,7 @@
   {% else %}<p class="muted">No approved chapters for Grade {{ child.grade }} yet — add them in the Library.</p>{% endfor %}
 </section>
 </div>
-{% else %}<p class="card muted">No student accounts yet. Create one in Terminal with <code>ai-tutor add-user NAME --role student --grade N --pronoun she|he|they</code>.</p>{% endfor %}
+{% else %}<p class="card muted">No children added yet. Add one below.</p>{% endfor %}
 <section class="card">
   <h2>Phone alerts</h2>
   <label><input type="checkbox" name="ntfy_enabled" {% if ntfy_enabled %}checked{% endif %}> Send alerts to my phone via ntfy.sh</label>
@@ -46,4 +47,26 @@
 <button type="submit">Save settings</button>
 </form>
 <form method="post" action="/parent/settings/test-alert" class="spaced"><button class="secondary">Send a test alert</button></form>
+<div class="grid" id="children">
+<section class="card">
+  <h2>Add a child</h2>
+  <form method="post" action="/parent/children">
+    <label>Username (lower-case, no spaces) <input name="name" required pattern="[a-z0-9][a-z0-9_.\-]{1,29}"></label>
+    <label>Grade <select name="grade" required><option value="">—</option>{% for g in range(1, 13) %}<option value="{{ g }}">{{ g }}</option>{% endfor %}</select></label>
+    <label>The tutor calls them <select name="pronoun" required><option value="">—</option>{% for pr in pronouns %}<option value="{{ pr }}">{{ pr }}</option>{% endfor %}</select></label>
+    <label>Password (8+ characters) <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button type="submit">Add child</button>
+  </form>
+</section>
+{% if children %}
+<section class="card">
+  <h2>Change a child's password</h2>
+  <form method="post" action="/parent/children/password">
+    <label>Child <select name="uid">{% for child in children %}<option value="{{ child.id }}">{{ child.name|capitalize }}</option>{% endfor %}</select></label>
+    <label>New password (8+ characters) <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button type="submit" class="secondary">Change password</button>
+  </form>
+</section>
+{% endif %}
+</div>
 {% endblock %}

@@ -18,7 +18,33 @@ the child's own NCERT textbooks, and is built to guide rather than hand out answ
 - **Parent dashboard** (this Mac only): full transcripts, flags, usage, study hours, current
   chapter, library approval.
 
-See [docs/SETUP.md](docs/SETUP.md) to install, and run the checks with:
+## Install
+
+You need an Apple Silicon Mac (M1 or newer) with at least 16 GB of memory (24 GB recommended), about 20 GB of free
+disk space, and [Homebrew](https://brew.sh). In Terminal:
+
+```bash
+git clone https://github.com/sampritavh/ai-tutor.git ~/StudyBuddy
+```
+
+```bash
+~/StudyBuddy/install.sh
+```
+
+The first run downloads about 13 GB of AI models. When it finishes, your browser opens a setup page where you create
+your parent account and one account per child, then upload your children's NCERT chapter PDFs. Children then use
+Study Buddy in a browser on the same Mac at http://localhost:8765. To let a child use another computer at home, see
+[docs/SETUP.md](docs/SETUP.md).
+
+To update later:
+
+```bash
+cd ~/StudyBuddy && git pull && ./install.sh
+```
+
+## Development
+
+Run the checks with:
 
 ```bash
 uv run pytest
