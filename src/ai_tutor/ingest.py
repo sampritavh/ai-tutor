@@ -1,9 +1,8 @@
 """Library scan: turn textbook PDFs into searchable, chapter-tagged chunks.
 
-Layout under the library dir:
-    math/*.pdf, science/*.pdf                  Grade 9 NCERT books, one chapter per PDF
-    advanced/math/*.pdf, advanced/science/*.pdf  Grade 9 CBSE Advanced Level books
-    Class4/math/*.pdf, Class4/evs/*.pdf, ...   other grades: Class<N>/<subject>/ (and Class<N>/advanced/<subject>/)
+Layout under the library dir, the same for every grade (subject folder names are the keys in curriculum.yaml):
+    Class4/math/*.pdf, Class4/evs/*.pdf, ...     NCERT books, one chapter per PDF
+    Class9/advanced/math/*.pdf, ...              another book series for that grade (CBSE Advanced Level)
 
 A whole-book PDF can sit next to `<name>.chapters.yaml` listing the 1-based PDF
 page where each chapter starts; it is then split into one entry per chapter.
@@ -13,6 +12,7 @@ NCERT prelims files (`*ps.pdf`) are skipped.
 import hashlib
 import logging
 import re
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,13 +21,12 @@ import pymupdf
 import yaml
 from pymupdf import pymupdf4llm
 
-from . import db, llm
+from . import content, db, llm
 from .config import config
 
 log = logging.getLogger(__name__)
 
-SUBJECTS = ("math", "science", "evs", "english")
-LEGACY_GRADE = 9  # books at the top level of the library, from before there were two children
+LEGACY_GRADE = 9  # books at the top level of the library, from before there was more than one child
 CHUNK_CHARS = 1400
 CHUNK_OVERLAP = 200
 
@@ -73,8 +72,12 @@ def clean(md: str) -> str:
     return md.strip()
 
 
+def _subjects() -> list[str]:
+    return list(content.data("curriculum")["subjects"])
+
+
 def _grade_dirs(root: Path) -> list[tuple[int, Path]]:
-    dirs = [(LEGACY_GRADE, root)]
+    dirs = []
     for d in sorted(root.glob("[Cc]lass*")):
         m = re.fullmatch(r"class\s*(\d{1,2})", d.name.lower())
         if d.is_dir() and m:
@@ -82,11 +85,38 @@ def _grade_dirs(root: Path) -> list[tuple[int, Path]]:
     return dirs
 
 
+def legacy_folders(root: Path | None = None) -> list[Path]:
+    """Subject folders at the top of the library, from the first version (Grade 9 only)."""
+    root = root or config.library_dir
+    return [d for d in (*(root / s for s in _subjects()), root / "advanced") if d.is_dir()]
+
+
+def migrate_library(root: Path | None = None) -> list[str]:
+    """Move the first version's top-level Grade 9 folders into Class9/ and repoint their database rows.
+    Conversations, worksheets and approvals keep working because the book ids don't change."""
+    root = root or config.library_dir
+    target = root / f"Class{LEGACY_GRADE}"
+    moved = []
+    for old in legacy_folders(root):
+        new = target / old.name
+        if new.exists():
+            raise FileExistsError(f"{new} already exists; move the files from {old} by hand")
+        new.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(old), str(new))
+        with db.tx() as conn:
+            conn.execute(
+                "UPDATE books SET path = ? || substr(path, ?) WHERE substr(path, 1, ?) = ?",
+                (f"{new}/", len(f"{old}/") + 1, len(f"{old}/"), f"{old}/"),
+            )
+        moved.append(f"{old.relative_to(root)} -> {new.relative_to(root)}")
+    return moved
+
+
 def discover() -> list[Chapter]:
     found: list[Chapter] = []
     for grade, root in _grade_dirs(config.library_dir):
         for track, base in (("standard", root), ("advanced", root / "advanced")):
-            for subject in SUBJECTS:
+            for subject in _subjects():
                 for pdf in sorted((base / subject).glob("*.pdf")):
                     if pdf.stem.endswith("ps"):
                         continue
@@ -96,7 +126,7 @@ def discover() -> list[Chapter]:
 
 def unsorted_pdfs() -> list[str]:
     """PDFs sitting directly in a Class<N> folder: they need moving into a subject folder to be scanned."""
-    return [str(p.relative_to(config.library_dir)) for g, d in _grade_dirs(config.library_dir)[1:] for p in sorted(d.glob("*.pdf"))]
+    return [str(p.relative_to(config.library_dir)) for g, d in _grade_dirs(config.library_dir) for p in sorted(d.glob("*.pdf"))]
 
 
 def _chapters_of(pdf: Path, grade: int, subject: str, track: str) -> list[Chapter]:
@@ -179,7 +209,7 @@ def ingest_chapter(ch: Chapter) -> int:
 
     md_pages = pymupdf4llm.to_markdown(str(ch.path), pages=list(ch.pages), page_chunks=True, show_progress=False)
     book = "Advanced" if ch.track == "advanced" else "NCERT"
-    subject = {"evs": "EVS", "math": "Maths"}.get(ch.subject, ch.subject.title())
+    subject = content.data("curriculum").get("labels", {}).get(ch.subject, ch.subject.replace("_", " ").title())
     header = f"[{book} Grade {ch.grade} {subject} — Ch {ch.chapter_no}: {ch.title}]"
     with pymupdf.open(ch.path) as doc:
         printed = [_printed_page(doc[i], i) for i in ch.pages]
@@ -223,4 +253,7 @@ def scan() -> dict:
     result: dict = {"chapters": len(chapters), "changed": changed}
     if unsorted := unsorted_pdfs():
         result["not scanned (move into a subject folder)"] = unsorted
+    if legacy := legacy_folders():
+        result["old Grade 9 layout, not scanned (run: uv run ai-tutor migrate-library)"] = [
+            str(d.relative_to(config.library_dir)) for d in legacy]
     return result

@@ -26,7 +26,7 @@
       <label class="inline">Time limit (tests) <input type="number" name="minutes" value="30" min="0" max="120" class="num"> min <span class="muted small">(0 = no timer)</span></label>
       <button type="submit">Create</button>
     </div>
-    <p class="muted small">It takes a minute or two: every question is written from her book, then answered again to check the key. It appears on her home page when ready.</p>
+    <p class="muted small">It takes a minute or two: every question is written from the chapter, then answered again to check the key. It appears on your child's home page when ready.</p>
   </form>
 </section>
 {% else %}
@@ -41,11 +41,11 @@
     <tr>
       <td>{{ p.username|capitalize }}</td>
       <td><a href="/parent/papers/{{ p.id }}">{{ p.title }}</a><div class="muted small">{{ p.created_at[:10] }}{% if p.time_limit_min %} · {{ p.time_limit_min }} min{% endif %}</div></td>
-      <td>{{ 'you' if p.created_by == 'parent' else 'her' }}</td>
+      <td>{{ 'you' if p.created_by == 'parent' else p.username|capitalize }}</td>
       <td><span class="tag {{ 'pending' if p.status in ('generating','ready','in_progress') else ('approved' if p.status in ('submitted','done') else 'unsafe') }}">{{ {'generating':'being made','failed':'failed','ready':'not started','in_progress':'in progress','submitted':'handed in','done':'finished'}[p.status] }}</span>{% if p.error %}<div class="muted small">{{ p.error }}</div>{% endif %}</td>
       <td>{% if p.score is not none %}{{ p.score|round(1)|replace('.0','') }}/{{ p.max_score|int }}{% endif %}</td>
       <td class="row">{% if p.status not in ('generating','failed') %}<a href="/parent/papers/{{ p.id }}/print" target="_blank">print</a> <a href="/parent/papers/{{ p.id }}/print?key=1" target="_blank">key</a>{% endif %}
-        <form method="post" action="/parent/papers/{{ p.id }}/delete" data-confirm="Delete this {{ p.kind }} and her answers?"><button class="link small">delete</button></form></td>
+        <form method="post" action="/parent/papers/{{ p.id }}/delete" data-confirm="Delete this {{ p.kind }} and the answers given?"><button class="link small">delete</button></form></td>
     </tr>
     {% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}
   </table>

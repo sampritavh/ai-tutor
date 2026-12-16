@@ -11,7 +11,7 @@ import time
 import harness
 from ai_tutor import auth, db, papers
 
-auth.upsert_user("evalyoung", "student", "not-a-real-password", grade=4)
+auth.upsert_user("evalyoung", "student", "not-a-real-password", grade=4, pronoun="she")
 with db.tx() as conn:
     YOUNG = conn.execute("SELECT id FROM users WHERE username = 'evalyoung'").fetchone()[0]
 

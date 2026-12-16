@@ -16,6 +16,7 @@ def main() -> None:
     sub.add_parser("scan", help="index new or changed textbook chapters")
     sub.add_parser("approve-all", help="make every pending chapter visible to the student")
     sub.add_parser("serve", help="run the web app")
+    sub.add_parser("migrate-library", help="move first-version Grade 9 folders (math/, science/, advanced/) into Class9/")
     sub.add_parser("check-content", help="check the prompts and teaching data in content/ (and your overrides)")
     args = parser.parse_args()
 
@@ -47,6 +48,11 @@ def main() -> None:
         with db.tx() as conn:
             n = conn.execute("UPDATE books SET status = 'approved' WHERE status = 'pending'").rowcount
         print(f"Approved {n} chapters.")
+    elif args.cmd == "migrate-library":
+        from . import ingest
+
+        moved = ingest.migrate_library()
+        print("\n".join(moved) if moved else "Nothing to move: the library already uses Class<N>/<subject>/.")
     elif args.cmd == "check-content":
         from . import content
         from .config import config

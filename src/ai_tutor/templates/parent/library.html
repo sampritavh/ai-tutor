@@ -5,7 +5,7 @@
 {% block main %}
 <section class="card">
   <h2>Textbook library</h2>
-  <p class="muted">Add PDFs under <code>{{ library_dir }}</code>, then rescan. Grade 9: <code>math/</code>, <code>science/</code>, <code>advanced/math/</code>, <code>advanced/science/</code>. Other grades: <code>Class4/math/</code>, <code>Class4/evs/</code>, <code>Class4/english/</code> (and the same for any <code>Class&lt;N&gt;</code>). Each child only ever sees her own grade's chapters, and new chapters stay hidden until you approve them.</p>
+  <p class="muted">Add PDFs under <code>{{ library_dir }}</code>, then rescan. One folder per grade and subject, for example <code>Class4/math/</code>, <code>Class4/evs/</code>, <code>Class6/social_science/</code>; another book series for a grade goes in <code>Class9/advanced/math/</code>. Subject folders: {% for key in subject_keys %}<code>{{ key }}</code>{{ ", " if not loop.last }}{% endfor %}. Each child only ever sees chapters for their own grade, and new chapters stay hidden until you approve them.</p>
   {% if unsorted %}<p class="notice">These PDFs aren't in a subject folder, so the scan skips them — move each into <code>math/</code>, <code>evs/</code> or <code>english/</code>: {% for u in unsorted %}<code>{{ u }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   <div class="row">
     <form method="post" action="/parent/library/scan"><button {% if scan.running %}disabled{% endif %}>{{ 'Scanning… (refresh)' if scan.running else 'Rescan library' }}</button></form>

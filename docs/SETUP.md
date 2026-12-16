@@ -19,16 +19,21 @@ returns 404 for every `/parent` page.
    uv run ai-tutor add-user parent --role parent
    ```
 
-   One student account per child, with her school grade (Grade 4 and below get the younger-child
-   tutor: simpler words, two hints before a worked example, Childline 1098 in the wellbeing message):
+   One student account per child, with their school grade and how the tutor should refer to them
+   (`she`, `he` or `they`). Both can be changed later on the parent Settings page.
 
    ```bash
-   uv run ai-tutor add-user <older-name> --role student --grade 9
+   uv run ai-tutor add-user <name> --role student --grade 4 --pronoun she
    ```
 
-   ```bash
-   uv run ai-tutor add-user <younger-name> --role student --grade 4
-   ```
+   What each grade gets (set in `content/grades.yaml`):
+
+   | Grades | Tutor | Worksheets & tests |
+   |---|---|---|
+   | 1–2 | very simple words, 2 hints, Childline 1098 | yes: multiple choice, true/false, fill in the blank |
+   | 3–5 | simple words, 2 hints, Childline 1098 | yes |
+   | 6–7 | clear English, 3 hints, Childline 1098 | yes |
+   | 8 and up | 3 hints, Tele-MANAS 14416 | no |
 
 2. **Start the services** (re-run if the Mac's Wi-Fi IP ever changes):
 
@@ -99,16 +104,24 @@ On her own account, use `https://localhost:8443`, not `:8765`: it goes through C
 
 ## Textbooks for each grade
 
-Grade 9 books stay where they are (`math/`, `science/`, `advanced/…`). Every other grade gets its own folder,
-one subfolder per subject:
+One folder per grade, one subfolder per subject, with the NCERT chapter PDFs inside:
 
 ```
-~/TutorLibrary/Class4/math/      NCERT Grade 4 Maths chapter PDFs
-~/TutorLibrary/Class4/evs/       NCERT Grade 4 EVS chapter PDFs
-~/TutorLibrary/Class4/english/   NCERT Grade 4 English chapter PDFs
+~/TutorLibrary/Class2/math/             Grade 2 Maths chapter PDFs
+~/TutorLibrary/Class4/evs/              Grade 4 EVS (The World Around Us)
+~/TutorLibrary/Class6/social_science/   Grade 6 Social Science
+~/TutorLibrary/Class9/advanced/math/    a second book series for a grade (CBSE Advanced Level)
 ```
 
-Then Library → Rescan → Approve. Each child only ever sees chapters for her own grade.
+Subject folders: `math`, `english`, `evs` (Grades 3–5), `science` and `social_science` (Grade 6 up). Then
+Library → Rescan → Approve. Each child only ever sees chapters for their own grade.
+
+If you set Study Buddy up before December 2026, Grade 9 books sat directly in `math/`, `science/` and `advanced/`.
+Move them into `Class9/` (conversations and worksheets stay linked):
+
+```bash
+uv run ai-tutor migrate-library
+```
 
 ## Day to day
 

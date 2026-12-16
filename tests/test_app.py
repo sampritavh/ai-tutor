@@ -210,3 +210,34 @@ def test_maintenance_runs_at_night_only():
     assert seconds_until_next_run(datetime(2026, 10, 27, 11, 0)) == 11 * 3600  # 11am -> 10pm same day
     assert seconds_until_next_run(datetime(2026, 10, 27, 22, 0)) == 24 * 3600  # just ran -> tomorrow
     assert seconds_until_next_run(datetime(2026, 10, 27, 23, 30)) == 22.5 * 3600
+
+
+def test_parent_sets_grade_and_pronoun():
+    c = TestClient(app, client=("127.0.0.1", 50000))
+    c.post("/parent/login", data={"username": "parent", "password": "parent-password"})
+    little = _uid("little")
+    assert "refers to Little as" in c.get("/parent/settings").text
+    c.post("/parent/settings", data={f"s{little}_grade": "5", f"s{little}_pronoun": "he"})
+    with db.tx() as conn:
+        row = conn.execute("SELECT grade, pronoun FROM users WHERE id = ?", (little,)).fetchone()
+    assert (row["grade"], row["pronoun"]) == (5, "he")
+    c.post("/parent/settings", data={f"s{little}_grade": "99", f"s{little}_pronoun": "it"})  # ignored
+    with db.tx() as conn:
+        assert conn.execute("SELECT grade FROM users WHERE id = ?", (little,)).fetchone()[0] == 5
+
+
+def test_new_students_default_to_they_and_password_reset_keeps_pronoun():
+    auth.upsert_user("newkid", "student", "newkid-pw", grade=2)
+    auth.upsert_user("pickedkid", "student", "pickedkid-pw", grade=6, pronoun="she")
+    auth.upsert_user("pickedkid", "student", "another-pw", grade=6)
+    with db.tx() as conn:
+        rows = dict(conn.execute("SELECT username, pronoun FROM users WHERE username IN ('newkid', 'pickedkid')").fetchall())
+    assert rows == {"newkid": "they", "pickedkid": "she"}
+
+
+def test_worksheets_by_grade():
+    from ai_tutor import profiles
+    assert [profiles.for_grade(g).worksheets for g in (1, 2, 4, 6, 7, 8, 9)] == [True] * 5 + [False] * 2
+    assert profiles.for_grade(1).worksheet_sections == ("mcq", "truefalse", "fill")
+    assert profiles.subjects_for(7) == ("math", "science", "social_science", "english")
+    assert profiles.subjects_for(9) == ("math", "science")
