@@ -1,0 +1,59 @@
+"""A family's own copy of a content file wins over the shipped one; broken edits are caught at start-up."""
+
+import pytest
+
+from ai_tutor import content, profiles
+from ai_tutor.config import config
+
+
+@pytest.fixture
+def overrides():
+    folder = config.data_dir / "content"
+    (folder / "prompts" / "tutor").mkdir(parents=True, exist_ok=True)
+    content.reload()
+    yield folder
+    for f in sorted(folder.rglob("*"), reverse=True):
+        f.unlink() if f.is_file() else f.rmdir()
+    folder.rmdir()
+    content.reload()
+
+
+def test_shipped_content_is_valid():
+    content.check()
+
+
+def test_override_template_replaces_the_shipped_one(overrides):
+    (overrides / "prompts" / "tutor" / "off_topic.j2").write_text("Be brief about {{ subject }}.\n")
+    content.reload()
+    assert content.prompt("tutor/off_topic", subject="Maths") == "Be brief about Maths."
+    assert "Tutor instructions" in content.prompt("tutor/reply_instructions", instruction="x")  # others unchanged
+
+
+def test_override_yaml_is_merged_key_by_key(overrides):
+    (overrides / "messages.yaml").write_text("helplines:\n  child: Call Kids Helpline on 1800 55 1800.\n")
+    content.reload()
+    assert profiles.for_grade(4).helpline == "Call Kids Helpline on 1800 55 1800."
+    assert "Tele-MANAS" in profiles.for_grade(9).helpline  # the other helpline is kept
+    assert "Nice try" in content.text("tutor.manipulation_reply")
+
+
+def test_misspelt_variable_is_an_error_not_a_blank(overrides):
+    (overrides / "prompts" / "tutor" / "off_topic.j2").write_text("About {{ subjct }}.\n")
+    content.reload()
+    with pytest.raises(Exception, match="subjct"):
+        content.prompt("tutor/off_topic", subject="Maths")
+
+
+def test_broken_template_stops_start_up(overrides):
+    (overrides / "prompts" / "tutor" / "off_topic.j2").write_text("About {{ subject }.\n")
+    content.reload()
+    with pytest.raises(ValueError, match="off_topic"):
+        content.check()
+
+
+def test_hint_ladder_must_match_max_hints(overrides):
+    (overrides / "grades.yaml").write_text("bands:\n  - {name: only, up_to_grade: 12, subjects: [math], max_hints: 3,"
+                                           " max_words: 80, helpline: child, style: x, hint_ladder: [a, b]}\n")
+    content.reload()
+    with pytest.raises(ValueError, match="hint_ladder"):
+        content.check()

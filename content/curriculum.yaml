@@ -1,0 +1,48 @@
+# The school curriculum: subject names, textbook series, and how worksheets are laid out.
+
+subjects:
+  math: Mathematics
+  science: Science
+  evs: EVS (Environmental Studies)
+  english: English
+
+# Textbook series. {{ grade }} is filled in.
+tracks:
+  standard: "NCERT Grade {{ grade }}"
+  advanced: "CBSE Advanced Level, Grade {{ grade }}"
+
+# Kinds of worksheet question. The keys are fixed (the code checks answers differently for each);
+# the title, marks, weight and instructions can be changed.
+sections:
+  mcq:
+    title: Choose the correct answer
+    marks: 1
+    weight: 3                 # share of the questions
+    how: "a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly."
+  fill:
+    title: Fill in the blanks
+    marks: 1
+    weight: 3
+    how: "a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list."
+  truefalse:
+    title: Write True or False
+    marks: 1
+    weight: 2
+    how: 'a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.'
+  short:
+    title: Answer in a word or a sentence
+    marks: 2
+    weight: 2
+    how: "a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list."
+  word:
+    title: Solve these
+    marks: 3
+    weight: 2
+    how: 'a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.'
+
+# Which sections each subject's worksheets use, in order. Subjects not listed use evs's.
+subject_sections:
+  math: [mcq, fill, short, word]
+  evs: [mcq, fill, truefalse, short]
+  english: [mcq, fill, truefalse, short]
+  science: [mcq, fill, truefalse, short]

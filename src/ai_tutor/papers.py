@@ -13,7 +13,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
-from . import db, llm, notify, profiles, safety, tutor
+from . import content, db, llm, notify, profiles, safety, tutor
 
 log = logging.getLogger(__name__)
 
@@ -29,38 +29,21 @@ SOURCE_CHARS = 9000  # textbook text given to the model per batch of questions
 
 @dataclass(frozen=True)
 class Section:
-    key: str
+    key: str  # mcq | fill | truefalse | short | word: decides how answers are checked
     title: str
     marks: float
     weight: int  # share of the questions
     how: str  # instructions for the question writer
 
 
-SECTIONS = {
-    "mcq": Section("mcq", "Choose the correct answer", 1, 3,
-                   "a multiple-choice question with exactly 4 short options and exactly one correct option. "
-                   "`answer` must be copied exactly from `options`. Wrong options should be believable, not silly."),
-    "fill": Section("fill", "Fill in the blanks", 1, 3,
-                    "a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number "
-                    "(1–3 words). `options` is an empty list."),
-    "truefalse": Section("truefalse", "Write True or False", 1, 2,
-                         "a statement that is clearly true or clearly false according to the pages. `options` is "
-                         '["True", "False"] and `answer` is "True" or "False". Make about half of them false.'),
-    "short": Section("short", "Answer in a word or a sentence", 2, 2,
-                     "a question she can answer in one short sentence, a word or a number. `answer` is the expected "
-                     "answer, as short as possible. `options` is an empty list."),
-    "word": Section("word", "Solve these", 3, 2,
-                    "a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, "
-                    "like the ones in the chapter. `answer` is the final number with its unit, e.g. \"48 crayons\". "
-                    "`options` is an empty list."),
-}
+def sections() -> dict[str, Section]:
+    return {k: Section(k, v["title"], v["marks"], v["weight"], v["how"])
+            for k, v in content.data("curriculum")["sections"].items()}
 
-SUBJECT_SECTIONS = {
-    "math": ["mcq", "fill", "short", "word"],
-    "evs": ["mcq", "fill", "truefalse", "short"],
-    "english": ["mcq", "fill", "truefalse", "short"],
-    "science": ["mcq", "fill", "truefalse", "short"],
-}
+
+def subject_sections() -> dict[str, list[str]]:
+    return content.data("curriculum")["subject_sections"]
+
 
 BATCH_SCHEMA = {
     "type": "object",
@@ -96,8 +79,9 @@ MARK_SCHEMA = {
 
 def section_counts(subject: str, n: int) -> dict[str, int]:
     """Split n questions across the subject's sections, CBSE style: more short items, fewer long ones."""
-    keys = SUBJECT_SECTIONS.get(subject, SUBJECT_SECTIONS["evs"])
-    weights = [SECTIONS[k].weight for k in keys]
+    layout = subject_sections()
+    keys = layout.get(subject, layout["evs"])
+    weights = [sections()[k].weight for k in keys]
     counts = {k: max(1, round(n * w / sum(weights))) for k, w in zip(keys, weights)}
     # Nudge the total to exactly n, adjusting the biggest sections first.
     while sum(counts.values()) != n:
@@ -133,25 +117,11 @@ def _source_text(book_ids: list[int], limit: int = SOURCE_CHARS, seed: int = 0) 
 
 def _write_batch(paper, section: Section, count: int, source: str, chapters: str, avoid: list[str]) -> list[dict]:
     p = profiles.for_grade(paper["grade"])
-    subject = profiles.SUBJECT_NAMES[paper["subject"]]
-    avoid_txt = "\n".join(f"- {a}" for a in avoid[-30:]) or "(none yet)"
-    prompt = f"""You are writing a {'test' if paper['kind'] == 'test' else 'practice worksheet'} for a Grade {p.grade} student in India (CBSE), subject {subject}, from these chapters of her NCERT textbook: {chapters}.
-
-Write {count} questions. Each one is {section.how}
-
-Rules:
-- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
-- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
-- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
-- Stay within what the chapter teaches; don't ask about pictures or activities.
-- Simple words a {p.age}-year-old can read. Short sentences.
-- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
-- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
-- Don't repeat or closely copy these questions already chosen:
-{avoid_txt}
-
-Textbook pages:
-{source}"""
+    prompt = content.prompt(
+        "papers/write_questions", kind=paper["kind"], grade=p.grade, age=p.age,
+        subject=profiles.subject_names()[paper["subject"]], chapters=chapters, count=count, how=section.how,
+        avoid=avoid, source=source,
+    )
     try:
         out = llm.chat_json([{"role": "user", "content": prompt}], BATCH_SCHEMA, temperature=0.7, max_tokens=2500)
     except Exception:
@@ -215,13 +185,8 @@ def too_similar(q: dict, chosen: list[dict], threshold: float = 0.6) -> bool:
 
 def _answers_check_out(paper, section: Section, q: dict, source: str) -> bool:
     """Answer the question afresh from the same pages. Keep it only if that agrees with the key."""
-    opts = f"\nChoose one of: {json.dumps(q['options'])}" if q["options"] else ""
-    prompt = f"""Answer this Grade {paper['grade']} question. Use the textbook pages below for what the chapter teaches. Give just the answer, as short as possible. If the question can't be answered from the question itself and what the chapter teaches, answer "unclear".{opts}
-
-Question: {q['question']}
-
-Textbook pages:
-{source}"""
+    prompt = content.prompt("papers/recheck_answer", grade=paper["grade"], options=q["options"],
+                            question=q["question"], source=source)
     try:
         got = llm.chat_json([{"role": "user", "content": prompt}], ANSWER_SCHEMA)["answer"]
     except Exception:
@@ -246,7 +211,7 @@ def build(paper_id: int) -> None:
         avoid: list[str] = []
         picked: list[dict] = []
         for i, (key, count) in enumerate(section_counts(paper["subject"], paper["n_questions"]).items()):
-            section = SECTIONS[key]
+            section = sections()[key]
             kept: list[dict] = []
             for attempt in range(3):  # top up if the checker threw questions away
                 need = count - len(kept)
@@ -305,7 +270,7 @@ def create(user_id: int, kind: str, book_ids: list[int], n_questions: int, creat
             raise ValueError("pick one or more approved chapters from a single subject of her grade")
         books = sorted(books, key=lambda b: b["chapter_no"] or 0)
         subject = books[0]["subject"]
-        name = profiles.SUBJECT_NAMES[subject].split(" (")[0]
+        name = profiles.short_subject(subject)
         chapters = ", ".join(str(b["chapter_no"]) for b in books)
         title = (f"{name} {'Test' if kind == 'test' else 'Worksheet'} · "
                  + (f"Ch {chapters} {books[0]['title']}" if len(books) == 1 else f"Chapters {chapters}"))
@@ -359,13 +324,8 @@ def mark(subject: str, grade: int, section: str, question: str, answer: str, giv
         return "correct"
     if _numbers(answer) and _numbers(given) == _numbers(answer):
         return "correct"  # same numbers: "48" for "48 crayons" is right; the unit isn't a trap
-    prompt = f"""A Grade {grade} student answered a {profiles.SUBJECT_NAMES[subject].split(' (')[0]} question.
-
-Question: {question}
-Answer key: {answer}
-Her answer: {given}
-
-Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right."""
+    prompt = content.prompt("papers/mark_answer", grade=grade, subject=profiles.short_subject(subject),
+                            question=question, answer=answer, given=given)
     try:
         return llm.chat_json([{"role": "user", "content": prompt}], MARK_SCHEMA)["verdict"]
     except Exception:
@@ -393,7 +353,7 @@ def _flag_and_check_wellbeing(paper, text: str) -> str | None:
         if not verdict.safe:
             _flag(paper["id"], "unsafe", "high", verdict.describe(), text)
             notify.alert_parent()
-            return "That's not something for this worksheet. Let's get back to the question! 🙂"
+            return content.text("papers.unsafe_answer")
     return None
 
 
@@ -412,9 +372,6 @@ class Feedback:
     done: bool  # no more tries on this question
 
 
-PRAISE = ["Well done! 🌟", "Yes, that's right! 🎉", "Super! You got it. ⭐", "Correct — great thinking! 👏"]
-
-
 def answer_question(paper, q, given: str) -> Feedback:
     """A worksheet answer, or fixing a test mistake: instant feedback, a few tries, never the answer."""
     given = given.strip()[:300]
@@ -431,15 +388,13 @@ def answer_question(paper, q, given: str) -> Feedback:
         gave_up = verdict != "correct" and attempts >= MAX_ATTEMPTS + (0 if paper["kind"] == "worksheet" else 1)
         conn.execute("UPDATE questions SET attempts = ?, gave_up = ? WHERE id = ?", (attempts, int(gave_up), q["id"]))
     if verdict == "correct":
-        return Feedback(verdict, random.choice(PRAISE), True)
+        return Feedback(verdict, random.choice(content.text("papers.praise")), True)
     if gave_up:
-        return Feedback(verdict, "Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛",
-                        True)
+        return Feedback(verdict, content.text("papers.gave_up"), True)
     if verdict == "partial":
-        return Feedback(verdict, "You're partly right! Have another look and try to make it complete.", False)
+        return Feedback(verdict, content.text("papers.partial"), False)
     left = MAX_ATTEMPTS - attempts + (0 if paper["kind"] == "worksheet" else 1)
-    return Feedback(verdict, f"Not quite. Have another go — you can ask for a hint. ({left} {'try' if left == 1 else 'tries'} left)",
-                    False)
+    return Feedback(verdict, content.text("papers.not_quite", left=left), False)
 
 
 def hint(paper, q) -> str:
@@ -454,24 +409,15 @@ def hint(paper, q) -> str:
             "SELECT text FROM chunks WHERE book_id = ? AND page = ? ORDER BY id", (q["book_id"], q["page"])
         ).fetchall() if q["page"] else []
     context = "\n\n".join(r["text"] for r in pages)[:3000]
-    options = f"\nOptions: {', '.join(json.loads(q['options']))}" if json.loads(q["options"]) else ""
-    tf = (" Don't use the words true, false, right or wrong." if q["section"] == "truefalse" else "")
-    prompt = f"""You are a kind tutor helping a Grade {profile.grade} student with one question. {profile.style}
-
-Question: {q['prompt']}{options}
-Answer key (for you only — never say it, and never say which option is right): {q['answer']}
-Her answers so far: {q['response'] or '(none yet)'}
-
-Give hint {level} of {profile.max_hints}: {profiles.HINT_LADDER[profile.max_hints][level - 1]}.
-Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her).{tf}
-
-Her textbook page:
-{context or '(not available)'}"""
+    prompt = content.prompt(
+        "papers/hint", grade=profile.grade, style=profile.style, question=q["prompt"], options=json.loads(q["options"]),
+        answer=q["answer"], response=q["response"], level=level, max_hints=profile.max_hints,
+        step=profile.hint_ladder[level - 1], section=q["section"], context=context,
+    )
     text = llm.chat([{"role": "user", "content": prompt}], temperature=0.4, max_tokens=300)
     safe = not _hint_leaks(text, q) and safety.guard(q["prompt"], text).safe
     if not safe:
-        page = f" on page {q['page']}" if q["page"] else ""
-        text = f"Read the question again slowly, then look at what your book says about it{page}. What do you notice?"
+        text = content.text("papers.hint_fallback", page=q["page"])
     hints.append(text)
     with db.tx() as conn:
         conn.execute("UPDATE questions SET hints = ? WHERE id = ?", (json.dumps(hints), q["id"]))
