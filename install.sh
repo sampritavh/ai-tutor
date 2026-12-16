@@ -26,9 +26,14 @@ GB=$(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))
 command -v brew >/dev/null || stop "Homebrew is needed first. Install it from https://brew.sh (one command in Terminal), then run this again."
 
 # ---------------------------------------------------------------- programs
-say "Installing programs with Homebrew (uv, Ollama)…"
-brew install --quiet uv ollama
-(( NETWORK )) && brew install --quiet caddy mkcert
+NEED=(uv ollama)
+(( NETWORK )) && NEED+=(caddy mkcert)
+TO_INSTALL=()
+for p in $NEED; do command -v "$p" >/dev/null || TO_INSTALL+=("$p"); done   # keep tools you already have
+if (( ${#TO_INSTALL} )); then
+  say "Installing with Homebrew: ${TO_INSTALL[*]}…"
+  brew install --quiet $TO_INSTALL
+fi
 
 if ! curl -sf http://127.0.0.1:11434/api/version >/dev/null; then
   say "Starting Ollama (runs the AI models on this Mac; nothing is sent to the internet)…"
