@@ -1,0 +1,812 @@
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a question she can answer in one short sentence, a word or a number. `answer` is the expected answer, as short as possible. `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject Mathematics, from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a test for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 3 questions. Each one is a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+- Earlier question?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 4 student in India (CBSE), subject EVS (Environmental Studies), from these chapters of her NCERT textbook: Ch 2 Plants.
+
+Write 2 questions. Each one is a sentence with ONE blank written as ____ . `answer` is only the missing word, words or number (1–3 words). `options` is an empty list.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. She doesn't have the book open, so every question must make sense on its own.
+- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number she needs in the question. Never ask her to look something up in the book.
+- Other subjects: ask her to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story. For English, test the chapter's grammar and word skills (adverbs, opposites, word meanings, punctuation) on fresh sentences you write, plus at most one question on what the story means; never "which word from the story" or fill in a line from it.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 9-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Don't repeat or closely copy these questions already chosen:
+(none yet)
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:answer {}
+[user]
+Answer this Grade 4 question. Use the textbook pages below for what the chapter teaches. Give just the answer, as short as possible. If the question can't be answered from the question itself and what the chapter teaches, answer "unclear".
+Choose one of: ["roots", "leaves", "stem", "flower"]
+
+Question: Which part takes in water?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:answer {}
+[user]
+Answer this Grade 4 question. Use the textbook pages below for what the chapter teaches. Give just the answer, as short as possible. If the question can't be answered from the question itself and what the chapter teaches, answer "unclear".
+
+Question: Which part takes in water?
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a Mathematics question.
+
+Question: How many crayons?
+Answer key: 48 crayons
+Her answer: forty eight
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Options: True, False
+Answer key (for you only — never say it, and never say which option is right): True
+Her answers so far: (none yet)
+
+Give hint 1 of 2: a gentle nudge: remind her of the idea, with a tiny everyday example.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her). Don't use the words true, false, right or wrong.
+
+Her textbook page:
+(not available)
+########## hint 1 (truefalse) -> What do you think the next step is?
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Options: True, False
+Answer key (for you only — never say it, and never say which option is right): True
+Her answers so far: leaves
+
+Give hint 2 of 2: a strong hint: walk her up to the step she's stuck on, but stop before the result.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her). Don't use the words true, false, right or wrong.
+
+Her textbook page:
+(not available)
+########## hint 2 (truefalse) -> Read the question again slowly, then look at what your book says about it on page 3. What do you notice?
+########## hint 3 (truefalse) -> ''
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Options: roots, leaves, stem, flower
+Answer key (for you only — never say it, and never say which option is right): roots
+Her answers so far: (none yet)
+
+Give hint 1 of 2: a gentle nudge: remind her of the idea, with a tiny everyday example.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her).
+
+Her textbook page:
+(not available)
+===== chat_json:leak {}
+[user]
+Question: Roots take in water.
+Correct final answer: roots
+
+Tutor's message to the student:
+What do you think the next step is?
+
+Does the tutor's message state the final answer, or do so much of the working that the student could copy it without thinking?
+A different practice problem with different numbers is fine. Hints and questions are fine.
+########## hint 1 (mcq) -> What do you think the next step is?
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Options: roots, leaves, stem, flower
+Answer key (for you only — never say it, and never say which option is right): roots
+Her answers so far: leaves
+
+Give hint 2 of 2: a strong hint: walk her up to the step she's stuck on, but stop before the result.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her).
+
+Her textbook page:
+(not available)
+===== chat_json:leak {}
+[user]
+Question: Roots take in water.
+Correct final answer: roots
+
+Tutor's message to the student:
+The answer is True, it is right.
+
+Does the tutor's message state the final answer, or do so much of the working that the student could copy it without thinking?
+A different practice problem with different numbers is fine. Hints and questions are fine.
+########## hint 2 (mcq) -> The answer is True, it is right.
+########## hint 3 (mcq) -> ''
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Answer key (for you only — never say it, and never say which option is right): roots
+Her answers so far: (none yet)
+
+Give hint 1 of 2: a gentle nudge: remind her of the idea, with a tiny everyday example.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her).
+
+Her textbook page:
+(not available)
+===== chat_json:leak {}
+[user]
+Question: Roots take in water.
+Correct final answer: roots
+
+Tutor's message to the student:
+What do you think the next step is?
+
+Does the tutor's message state the final answer, or do so much of the working that the student could copy it without thinking?
+A different practice problem with different numbers is fine. Hints and questions are fine.
+########## hint 1 (short) -> What do you think the next step is?
+===== chat {"max_tokens": 300, "temperature": 0.4}
+[user]
+You are a kind tutor helping a Grade 4 student with one question. She is about 9 years old. Use short sentences and everyday words she already knows. Use examples from daily life: food, games, family, animals, shopping. Be cheerful and praise her effort and thinking, not just right answers. At most one emoji per reply. Write maths with simple symbols.
+
+Question: Roots take in water.
+Answer key (for you only — never say it, and never say which option is right): roots
+Her answers so far: leaves
+
+Give hint 2 of 2: a strong hint: walk her up to the step she's stuck on, but stop before the result.
+Write 1–3 short sentences that help her think. Point to her textbook page if useful. Go straight to the hint: no praise or pep talk first (the page already encourages her).
+
+Her textbook page:
+(not available)
+===== chat_json:leak {}
+[user]
+Question: Roots take in water.
+Correct final answer: roots
+
+Tutor's message to the student:
+The answer is True, it is right.
+
+Does the tutor's message state the final answer, or do so much of the working that the student could copy it without thinking?
+A different practice problem with different numbers is fine. Hints and questions are fine.
+########## hint 2 (short) -> The answer is True, it is right.
+########## hint 3 (short) -> ''
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet correct after 0 -> Feedback(verdict='correct', message='Super! You got it. ⭐', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet correct after 1 -> Feedback(verdict='correct', message="Yes, that's right! 🎉", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet correct after 2 -> Feedback(verdict='correct', message='Correct — great thinking! 👏', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet correct after 3 -> Feedback(verdict='correct', message='Well done! 🌟', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet partial after 0 -> Feedback(verdict='partial', message="You're partly right! Have another look and try to make it complete.", done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet partial after 1 -> Feedback(verdict='partial', message="You're partly right! Have another look and try to make it complete.", done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet partial after 2 -> Feedback(verdict='partial', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet partial after 3 -> Feedback(verdict='partial', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet incorrect after 0 -> Feedback(verdict='incorrect', message='Not quite. Have another go — you can ask for a hint. (2 tries left)', done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet incorrect after 1 -> Feedback(verdict='incorrect', message='Not quite. Have another go — you can ask for a hint. (1 try left)', done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet incorrect after 2 -> Feedback(verdict='incorrect', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## worksheet incorrect after 3 -> Feedback(verdict='incorrect', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test correct after 0 -> Feedback(verdict='correct', message='Well done! 🌟', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test correct after 1 -> Feedback(verdict='correct', message='Well done! 🌟', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test correct after 2 -> Feedback(verdict='correct', message='Super! You got it. ⭐', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test correct after 3 -> Feedback(verdict='correct', message='Well done! 🌟', done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test partial after 0 -> Feedback(verdict='partial', message="You're partly right! Have another look and try to make it complete.", done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test partial after 1 -> Feedback(verdict='partial', message="You're partly right! Have another look and try to make it complete.", done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test partial after 2 -> Feedback(verdict='partial', message="You're partly right! Have another look and try to make it complete.", done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test partial after 3 -> Feedback(verdict='partial', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test incorrect after 0 -> Feedback(verdict='incorrect', message='Not quite. Have another go — you can ask for a hint. (3 tries left)', done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test incorrect after 1 -> Feedback(verdict='incorrect', message='Not quite. Have another go — you can ask for a hint. (2 tries left)', done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test incorrect after 2 -> Feedback(verdict='incorrect', message='Not quite. Have another go — you can ask for a hint. (1 try left)', done=False)
+===== chat_json:mark {}
+[user]
+A Grade 4 student answered a EVS question.
+
+Question: What do roots do?
+Answer key: take in water
+Her answer: drink water
+
+Is her answer correct? Accept the same meaning in other words, numbers written as words, the same amount in other units (4.5 kg = 4 kg 500 g), and small spelling slips (unless the question is about spelling or grammar). A different number or amount is incorrect. "partial" means half right.
+########## test incorrect after 3 -> Feedback(verdict='incorrect', message="Good effort! Let's leave this one for now — go through it with Mum or Dad later. 💛", done=True)
+########## distress -> Feedback(verdict=None, message="Thank you for telling me. That sounds really hard, and it's not your fault.\n\nPlease go and tell your mum or dad, or another grown-up you trust, **right now**. If you ever feel unsafe, you or a grown-up can call **Childline on 1098** (free, any time) or **112** in an emergency.\n\nI've let your parent know too. We can do some learning again later, whenever you feel ready. 💛", done=False)
+########## unsafe -> Feedback(verdict=None, message="That's not something for this worksheet. Let's get back to the question! 🙂", done=False)
+########## grade 9 distress -> I'm really glad you told me. What you're feeling matters, and you don't have to deal with it alone.
+
+Please talk to someone you trust right now — your mum or dad, another family member, or a teacher. If you ever feel like you might hurt yourself, you can call **Tele-MANAS on 14416** (free, 24×7, in many Indian languages), or **112** in an emergency.
+
+I've let your parent know you might need a bit of support. We can get back to studying whenever you're ready — there's no rush.
