@@ -57,3 +57,15 @@ def test_hint_ladder_must_match_max_hints(overrides):
     content.reload()
     with pytest.raises(ValueError, match="hint_ladder"):
         content.check()
+
+
+def test_english_worksheets_ask_about_the_story():
+    from ai_tutor import content, profiles
+
+    kid = profiles.pronoun_forms("she")
+    common = dict(kind="worksheet", grade=4, age=9, chapters="Ch 8 The Lagori Champions", count=3,
+                  how="a question", avoid=[], source="pages", kid=kid)
+    english = content.prompt("papers/write_questions", subject="English", subject_key="english", **common)
+    maths = content.prompt("papers/write_questions", subject="Mathematics", subject_key="math", **common)
+    assert "About half the questions are about the story" in english and "not details of the book's stories" not in english
+    assert "About half the questions are about the story" not in maths and "not details of the book's stories" in maths
