@@ -719,12 +719,40 @@ Please go and tell your mum or dad, or another grown-up you trust, **right now**
 
 I've let your parent know too. We can do some learning again later, whenever you feel ready. 💛
 ---------- meta: {"intent": "distress"}
-########## worksheet sections for Grade 2: {'mcq': 5, 'fill': 5}
+########## worksheet sections for Grade 2: {'mcq': 4, 'truefalse': 2, 'fill': 4}
 ===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
 [user]
 You are writing a practice worksheet for a Grade 2 student in India (CBSE), subject Mathematics, from these chapters of his NCERT textbook: Ch 1.
 
 Write 2 questions. Each one is a multiple-choice question with exactly 4 short options and exactly one correct option. `answer` must be copied exactly from `options`. Wrong options should be believable, not silly, but clearly wrong to someone who understands the idea: never two options that could both be defended.
+
+Rules:
+- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. He doesn't have the book open, so every question must make sense on its own: make up fresh numbers and everyday situations, and put every number he needs in the question.
+- Pitch the set at the chapter's exercises, not its first worked examples: a student who has learnt the chapter well should still have to think and work most of them out.
+  - Use the full size of numbers the chapter works with, and numbers that make him use its method (carrying and borrowing, splitting, doubling). Avoid answers he can just know: multiplying by 10 or 100, tables facts he learnt by heart, sums with round numbers — unless that is exactly what the chapter teaches.
+  - Ask the chapter's ideas in different ways: work backwards (the missing number, the group size, how much was paid), compare (which is more, by how much), find and correct a mistake in someone's working, finish a pattern.
+  - Word problems need at least two steps, or a choice of which operation to use.
+  - Every question must be solvable from what it says alone: give the starting amount and every number used. Don't name the method or add a hint in the question.
+  - Make it harder through the chapter's own kind of problem, not trick puzzles: no riddles, paper-folding or cutting puzzles, or anything that needs a picture to check.
+  - A chapter about shapes, symmetry or patterns is the exception: keep those questions direct and concrete, about one real shape, letter, digit or object at a time (how many lines of symmetry a shape has, which letters or digits look the same in a mirror, what comes next in a pattern of shapes), with one clear answer. No folding, cutting, or rows of several letters or shapes counted together.
+  - Every answer is a number, a shape, a short reason or a worked result, never yes or no.
+  - Wrong options in a multiple-choice question are the answers a child gets from a common mistake (forgetting to carry, adding instead of subtracting, an off-by-one).
+- Keep the words simple; make the maths stretch him.
+- Stay within what the chapter teaches; don't ask about pictures or activities.
+- Simple words a 7-year-old can read. Short sentences.
+- Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
+- Use the chapter number and printed page number shown in the page headers for `chapter` and `page`.
+- Spread the questions across the chapter: each one should test a different idea or skill. Asking the same calculation again with new numbers or a new story counts as a repeat.
+- Don't repeat or closely copy these questions, or test the same idea as them:
+(none yet)
+
+Textbook pages:
+SOURCE PAGES
+===== chat_json:batch {"max_tokens": 2500, "temperature": 0.7}
+[user]
+You are writing a practice worksheet for a Grade 2 student in India (CBSE), subject Mathematics, from these chapters of his NCERT textbook: Ch 1.
+
+Write 2 questions. Each one is a statement that is clearly true or clearly false according to the pages. `options` is ["True", "False"] and `answer` is "True" or "False". Make about half of them false.
 
 Rules:
 - Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. He doesn't have the book open, so every question must make sense on its own: make up fresh numbers and everyday situations, and put every number he needs in the question.
