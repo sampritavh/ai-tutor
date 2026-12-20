@@ -69,3 +69,14 @@ def test_english_worksheets_ask_about_the_story():
     maths = content.prompt("papers/write_questions", subject="Mathematics", subject_key="math", **common)
     assert "About half the questions are about the story" in english and "not details of the book's stories" not in english
     assert "About half the questions are about the story" not in maths and "not details of the book's stories" in maths
+
+
+def test_maths_worksheets_stretch_the_child():
+    from ai_tutor import content, profiles
+
+    common = dict(kind="test", grade=4, age=9, chapters="Ch 9 Equal Groups", count=3, how="a question",
+                  avoid=[], source="pages", kid=profiles.pronoun_forms("she"))
+    maths = content.prompt("papers/write_questions", subject="Mathematics", subject_key="math", **common)
+    evs = content.prompt("papers/write_questions", subject="EVS", subject_key="evs", **common)
+    assert "should still have to think" in maths and "at least two steps" in maths
+    assert "should still have to think" not in evs and "understand, explain or apply" in evs

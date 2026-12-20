@@ -165,6 +165,10 @@ def _clean(q: dict, section: Section) -> dict | None:
     options = [str(o).strip() for o in (q.get("options") or []) if str(o).strip()]
     if not text or not answer or len(text) > 400:
         return None
+    if re.search(r"\(\s*hint\b|\bhint\s*:", text, re.I):
+        return None  # a hint inside the question gives the method away
+    if re.search(r"\bnote\s*:", answer, re.I):
+        return None  # the writer's commentary leaked into the answer key
     if _already_in_order(answer):
         return None  # "put these events in order" whose right answer is A, B, C, D: guessable without reading
     if section.key == "mcq":
@@ -183,6 +187,8 @@ def _clean(q: dict, section: Section) -> dict | None:
         options = []
         if section.key == "fill" and "__" not in text:
             return None
+        if _norm(answer).rstrip(".") in ("yes", "no"):
+            return None  # a yes/no answer is a coin toss, not working
         if re.fullmatch(r"[A-Za-z]{4,}", answer) and re.search(rf"\b{re.escape(answer)}\b", text, re.I):
             return None  # the answer word is already printed in the question
     return {"question": text, "options": options, "answer": answer,

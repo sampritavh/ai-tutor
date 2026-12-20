@@ -10,7 +10,7 @@ parent-only pages) are in the code and run whatever these files say.
 | `curriculum.yaml` | Subject names, textbook series, worksheet question types and their marks |
 | `messages.yaml` | Fixed messages the child sees: helplines, worksheet feedback, the reply to rule-bending |
 | `prompts/tutor/` | Instructions to the model for a tutoring chat; `steps/` has one file per situation (a hint, a wrong answer, …) |
-| `prompts/papers/` | Instructions for writing, checking and marking worksheet questions, and for worksheet hints |
+| `prompts/papers/` | Instructions for writing, checking and marking worksheet questions, and for worksheet hints. `write_questions.j2` has the rules every subject shares; `subjects/<subject>.j2` adds each subject's own (`default.j2` for the rest) |
 
 ## Changing something for your family
 

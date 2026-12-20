@@ -1,21 +1,14 @@
+{#- How every worksheet and test question is written. This file holds the rules for all subjects; each subject's own
+    rules are in papers/subjects/<subject>.j2 (default.j2 for subjects without one). A family can override either
+    by putting a file with the same path under its own content folder. -#}
 You are writing a {{ "test" if kind == "test" else "practice worksheet" }} for a Grade {{ grade }} student in India (CBSE), subject {{ subject }}, from these chapters of {{ kid.their }} NCERT textbook: {{ chapters }}.
 
 Write {{ count }} questions. Each one is {{ how }}
 
 Rules:
-{% if subject_key == "english" %}- {{ kid.They }} {{ kid.does }}n't have the book open, so every question must make sense on its own: name the story and the characters ("In the story 'The Old Stag', why did …").
-- About half the questions are about the story itself, and they should make {{ kid.them }} remember and think, not guess:
-  - who, what, where and when: what a character did, said, wanted or found;
-  - why: why a character felt or acted a certain way, or why something happened (answered in a sentence);
-  - order: give 3 or 4 events from the story labelled A, B, C, D in a jumbled order and ask for the right order ("C, A, D, B");
-  - true/false statements about events that need a careful reading (a changed detail, the wrong character, the wrong reason);
-  - what the story teaches, with a reason from the story.
-  Every answer must be stated in, or clearly follow from, the pages below. Don't ask about tiny details (exact numbers, colours) that don't matter to the story.
-- The other half test the language the chapter teaches, using full sentences: the meaning or opposite of a word as it is used in a sentence from the story (quote the sentence), and the grammar or punctuation the chapter practises (rewrite a sentence with capital letters and punctuation, put jumbled words in order, choose a / an / the, past tense, describing words) on fresh sentences you write. Not one-word "which word tells us how" questions.
-- Mix the two kinds in every set you write: at least one question in three must be a language question.
-- Never print the answer in the question (don't quote a sentence that already contains the missing word). True/false items are statements, never questions.{% else %}- Test the ideas and skills the chapter teaches, not details of the book's stories, examples, price lists or tables. {{ kid.They }} {{ kid.does }}n't have the book open, so every question must make sense on its own.
-- Maths: make up fresh numbers and everyday situations that use the chapter's method, and put every number {{ kid.they }} need{{ kid.s }} in the question. Never ask {{ kid.them }} to look something up in the book.
-- Other subjects: ask {{ kid.them }} to understand, explain or apply the idea (why, what would happen, which one, give an example), not to recall which character did what or a line from a story.{% endif %}
+{# Subject rules first, then the rules every subject shares. -#}
+{% include ["papers/subjects/" ~ subject_key ~ ".j2", "papers/subjects/default.j2"] %}
+{# Common rules: -#}
 - Stay within what the chapter teaches; don't ask about pictures or activities.
 - Simple words a {{ age }}-year-old can read. Short sentences.
 - Every question must have exactly one correct answer. If several words or answers could fit, add a clue that rules the others out, or ask it as a multiple-choice question.
