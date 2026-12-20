@@ -117,6 +117,8 @@ def check() -> None:
     for subject, keys in data("curriculum")["subject_sections"].items():
         if unknown := set(keys) - known:
             raise ValueError(f"curriculum.yaml: {subject} uses unknown sections {sorted(unknown)}")
+        if isinstance(keys, dict) and not all(isinstance(w, int) and w > 0 for w in keys.values()):
+            raise ValueError(f"curriculum.yaml: {subject}'s section weights must be whole numbers above 0")
 
 
 def reload() -> None:

@@ -279,6 +279,9 @@ def test_badly_shaped_questions_are_dropped():
     assert papers._clean(hinted, s["short"]) is None
     noted = {"question": "Which digit looks the same in a mirror: 2, 5, 8 or 7?", "answer": "8310 (Note: one of them)"}
     assert papers._clean(noted, s["short"]) is None
+    garbled = {"question": "A frog jumps 4 steps 15 times. Where does it land?", "answer": "60 உள்ளበት (or 60)"}
+    assert papers._clean(garbled, s["short"]) is None
+    assert papers._clean({"question": "Area of a circle of radius r?", "answer": "πr²"}, s["short"])
     assert papers._clean({"question": "Name a shape with 4 lines of symmetry.", "answer": "A square"}, s["short"])
 
 
@@ -291,3 +294,11 @@ def test_ordering_already_in_order_is_dropped_for_mcq_too():
     good = {"question": "Which is the correct order?", "options": opts, "answer": opts[1]}
     assert papers._clean(good, s["mcq"])
     assert not papers._already_in_order("Answer: The animals ate. Then the stag fell ill.")
+
+
+def test_maths_is_mostly_word_problems():
+    counts = papers.section_counts("math", 10)
+    assert "mcq" not in counts and counts["word"] == max(counts.values()) and counts["word"] >= 4
+    young = papers.section_counts("math", 10, ("mcq", "truefalse", "fill"))  # Grades 1-2: tapping and one word
+    assert set(young) == {"mcq", "truefalse", "fill"}
+    assert "mcq" in papers.section_counts("evs", 10)  # other subjects keep their list

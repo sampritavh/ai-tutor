@@ -41,8 +41,13 @@ def sections() -> dict[str, Section]:
             for k, v in content.data("curriculum")["sections"].items()}
 
 
-def subject_sections() -> dict[str, list[str]]:
-    return content.data("curriculum")["subject_sections"]
+def subject_sections() -> dict[str, dict[str, int]]:
+    """Each subject's sections in order, with their weights: a list in curriculum.yaml uses the sections' own
+    weights, a mapping gives the subject its own mix."""
+    out = {}
+    for subject, layout in content.data("curriculum")["subject_sections"].items():
+        out[subject] = dict(layout) if isinstance(layout, dict) else {k: sections()[k].weight for k in layout}
+    return out
 
 
 BATCH_SCHEMA = {
@@ -81,10 +86,13 @@ def section_counts(subject: str, n: int, allowed: tuple[str, ...] | None = None)
     """Split n questions across the subject's sections, CBSE style: more short items, fewer long ones.
     `allowed` (from the grade band) narrows the question types, e.g. no written answers in Grade 1."""
     layout = subject_sections()
-    keys = layout.get(subject, layout["evs"])
+    mix = layout.get(subject, layout["evs"])
+    keys = list(mix)
     if allowed:
-        keys = [k for k in keys if k in allowed] or [allowed[0]]
-    weights = [sections()[k].weight for k in keys]
+        keys = [k for k in keys if k in allowed]
+        if len(keys) < 2:  # the subject's mix doesn't suit this age (Grade 1-2 maths): use the grade's own types
+            keys, mix = list(allowed), {}
+    weights = [mix.get(k) or sections()[k].weight for k in keys]
     counts = {k: max(1, round(n * w / sum(weights))) for k, w in zip(keys, weights)}
     # Nudge the total to exactly n, adjusting the biggest sections first.
     while sum(counts.values()) != n:
@@ -157,6 +165,11 @@ def _already_in_order(answer: str) -> bool:
     return len(letters) >= 3 and letters == sorted(letters)
 
 
+def _stray_letters(text: str) -> set[str]:
+    """Letters outside English and Greek (maths uses π, θ)."""
+    return {c for c in text if c.isalpha() and not c.isascii() and not "\u0370" <= c <= "\u03ff"}
+
+
 def _clean(q: dict, section: Section) -> dict | None:
     if not isinstance(q, dict):
         return None
@@ -167,6 +180,8 @@ def _clean(q: dict, section: Section) -> dict | None:
         return None
     if re.search(r"\(\s*hint\b|\bhint\s*:", text, re.I):
         return None  # a hint inside the question gives the method away
+    if _stray_letters(answer) - _stray_letters(text):
+        return None  # garbled key: letters from a script the question doesn't use
     if re.search(r"\bnote\s*:", answer, re.I):
         return None  # the writer's commentary leaked into the answer key
     if _already_in_order(answer):
