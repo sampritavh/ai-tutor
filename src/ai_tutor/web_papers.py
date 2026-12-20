@@ -87,6 +87,13 @@ def paper_page(request: Request, pid: int, q: int | None = None, user=Depends(au
     if paper["status"] in ("generating", "failed"):
         return templates.TemplateResponse(request, "papers/preparing.html", ctx)
 
+    if not paper["marked"]:  # questions only: one page of questions, then her answers; help comes from the chat
+        if paper["status"] in ("submitted", "done"):
+            return templates.TemplateResponse(request, "papers/open_done.html", ctx | {"sections": _sections(qs)})
+        if paper["kind"] == "test" and paper["status"] == "ready":
+            return templates.TemplateResponse(request, "papers/test_intro.html", ctx)
+        return templates.TemplateResponse(request, "papers/open_form.html", ctx | {"sections": _sections(qs)})
+
     if paper["kind"] == "test" and paper["status"] == "ready":
         return templates.TemplateResponse(request, "papers/test_intro.html", ctx)
     if paper["kind"] == "test" and paper["status"] == "in_progress":
@@ -115,18 +122,23 @@ def start_test(pid: int, user=Depends(auth.require_student)):
 @router.post("/p/{pid}/submit")
 async def submit_test(request: Request, pid: int, user=Depends(auth.require_student)):
     paper = _paper(pid, user["id"])  # no hours check: a test started in time can always be handed in
-    if paper["kind"] != "test" or paper["status"] != "in_progress":
+    open_paper = not paper["marked"] and (paper["status"] == "in_progress" or
+                                          (paper["kind"] == "worksheet" and paper["status"] == "ready"))
+    if not open_paper and (paper["kind"] != "test" or paper["status"] != "in_progress"):
         return RedirectResponse(f"/p/{pid}", status_code=303)
     form = await request.form()
     responses = {q["id"]: str(form.get(f"q{q['id']}", "")) for q in _questions(pid)}
-    papers.submit_test(paper, responses)
+    if open_paper:
+        papers.save_answers(paper, responses, hand_in=True)
+    else:
+        papers.submit_test(paper, responses)
     return RedirectResponse(f"/p/{pid}", status_code=303)
 
 
 def _practice_question(pid: int, qid: int, user):
     _require_hours(user)
     paper = _paper(pid, user["id"])
-    if not _can_practise(paper):
+    if not paper["marked"] or not _can_practise(paper):  # nothing to check answers against
         raise HTTPException(404)
     q = next((x for x in _questions(pid) if x["id"] == qid), None)
     if q is None:
@@ -151,6 +163,38 @@ def get_hint(pid: int, qid: int, user=Depends(auth.require_student)):
     if not _student_view(q)["finished"]:
         papers.hint(paper, q)
     return RedirectResponse(f"/p/{pid}?q={qid}", status_code=303)
+
+
+@router.post("/p/{pid}/q/{qid}/ask")
+async def ask_tutor(request: Request, pid: int, qid: int, user=Depends(auth.require_student)):
+    """Open a chat about one question of a questions-only paper, with the question typed in for her."""
+    _require_hours(user)
+    paper = _paper(pid, user["id"])
+    if paper["marked"] or paper["status"] in ("generating", "failed"):
+        raise HTTPException(404)
+    if paper["kind"] == "test" and paper["status"] not in ("submitted", "done"):
+        raise HTTPException(404)  # no help during a test
+    q = next((x for x in _questions(pid) if x["id"] == qid), None)
+    if q is None:
+        raise HTTPException(404)
+    if paper["status"] in ("ready", "in_progress"):  # keep what she has written so far
+        form = await request.form()
+        papers.save_answers(paper, {x["id"]: str(form.get(f"q{x['id']}", "")) for x in _questions(pid)})
+        q = next(x for x in _questions(pid) if x["id"] == qid)
+    book_id = q["book_id"] or json.loads(paper["book_ids"])[0]
+    with db.tx() as conn:
+        book = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+        cid = conn.execute(
+            "INSERT INTO conversations (user_id, grade, subject, track, book_id, started_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (user["id"], book["grade"], book["subject"], book["track"], book["id"], db.now(), db.now()),
+        ).lastrowid
+    mine = f" My answer was {q['response']}." if q["response"] else ""
+    request.session["chat_start"] = {
+        "cid": cid, "back": f"/p/{pid}",
+        "text": f"Can you help me with this question from my {paper['kind']}?\n\n{q['prompt']}\n\n{mine.strip()}".strip(),
+    }
+    return RedirectResponse(f"/c/{cid}", status_code=303)
 
 
 @router.get("/p/{pid}/print", response_class=HTMLResponse)
@@ -225,7 +269,7 @@ def parent_print(request: Request, pid: int, key: int = 0, user=Depends(auth.req
         child = conn.execute("SELECT username FROM users WHERE id = ?", (paper["user_id"],)).fetchone()
     qs = [dict(_student_view(q), answer=q["answer"]) for q in _questions(pid)]
     return templates.TemplateResponse(
-        request, "papers/print.html", {"paper": paper, "sections": _sections(qs), "key": bool(key), "name": child["username"]}
+        request, "papers/print.html", {"paper": paper, "sections": _sections(qs), "key": bool(key) and bool(paper["marked"]), "name": child["username"]}
     )
 
 

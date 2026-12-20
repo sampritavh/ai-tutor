@@ -41,6 +41,11 @@ def sections() -> dict[str, Section]:
             for k, v in content.data("curriculum")["sections"].items()}
 
 
+def questions_only(subject: str) -> bool:
+    """Papers in this subject have no answer key: the child works them out and can ask the tutor."""
+    return subject in (content.data("curriculum").get("questions_only") or [])
+
+
 def subject_sections() -> dict[str, dict[str, int]]:
     """Each subject's sections in order, with their weights: a list in curriculum.yaml uses the sections' own
     weights, a mapping gives the subject its own mix."""
@@ -283,7 +288,10 @@ def build(paper_id: int) -> None:
                     break
                 source = _source_text(book_ids, seed=i * 3 + attempt)
                 batch = _write_batch(paper, section, need + 2, source, chapters, avoid)
-                checks = list(_marker.map(lambda q: _answers_check_out(paper, section, q, source), batch))
+                if paper["marked"]:
+                    checks = list(_marker.map(lambda q: _answers_check_out(paper, section, q, source), batch))
+                else:  # questions only: nobody needs a key, so nothing is thrown away for its key
+                    checks = [True] * len(batch)
                 for q, ok in zip(batch, checks):
                     if not ok:
                         log.info("dropped a question whose key didn't check out: %s", q["question"][:80])
@@ -307,10 +315,11 @@ def build(paper_id: int) -> None:
                 conn.execute(
                     "INSERT INTO questions (paper_id, position, section, prompt, options, answer, marks, book_id, page) "
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (paper_id, pos, section.key, q["question"], json.dumps(q["options"]), q["answer"], section.marks,
+                    (paper_id, pos, section.key, q["question"], json.dumps(q["options"]),
+                     q["answer"] if paper["marked"] else "", section.marks,
                      by_chapter.get(q["chapter"], book_ids[0]), q["page"] if isinstance(q["page"], int) else None),
                 )
-            max_score = sum(s.marks for s, _ in chosen)
+            max_score = sum(s.marks for s, _ in chosen) if paper["marked"] else None
             conn.execute(
                 "UPDATE papers SET status = 'ready', n_questions = ?, max_score = ? WHERE id = ?",
                 (len(chosen), max_score, paper_id),
@@ -340,9 +349,9 @@ def create(user_id: int, kind: str, book_ids: list[int], n_questions: int, creat
                  + (f"Ch {chapters} {books[0]['title']}" if len(books) == 1 else f"Chapters {chapters}"))
         pid = conn.execute(
             "INSERT INTO papers (user_id, kind, grade, subject, title, book_ids, n_questions, time_limit_min, "
-            "created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "created_by, created_at, marked) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (user_id, kind, student["grade"], subject, title, json.dumps([b["id"] for b in books]), n_questions,
-             time_limit_min if kind == "test" else None, created_by, db.now()),
+             time_limit_min if kind == "test" else None, created_by, db.now(), int(not questions_only(subject))),
         ).lastrowid
     _builder.submit(build, pid)
     return pid
@@ -518,6 +527,21 @@ def submit_test(paper, responses: dict[int, str]) -> None:
         score = sum(_score(v, q["marks"]) for q, _, v in results)
         conn.execute("UPDATE papers SET status = 'submitted', score = ?, submitted_at = ? WHERE id = ?",
                      (score, db.now(), paper["id"]))
+
+
+def save_answers(paper, responses: dict[int, str], hand_in: bool = False) -> None:
+    """A questions-only paper: keep what she wrote (nothing is marked). Handing in finishes it."""
+    with db.tx() as conn:
+        ids = {r["id"] for r in conn.execute("SELECT id FROM questions WHERE paper_id = ?", (paper["id"],))}
+        for qid, given in responses.items():
+            if qid in ids:
+                conn.execute("UPDATE questions SET response = ? WHERE id = ?", (given.strip()[:300] or None, qid))
+        if hand_in:
+            conn.execute("UPDATE papers SET status = 'submitted', submitted_at = ? WHERE id = ?", (db.now(), paper["id"]))
+        elif paper["status"] == "ready":
+            conn.execute("UPDATE papers SET status = 'in_progress', started_at = ? WHERE id = ?", (db.now(), paper["id"]))
+    if hand_in:
+        _flag_and_check_wellbeing(paper, " \n".join(responses.values()))  # flags and alerts, as for a marked test
 
 
 def finish_worksheet_if_done(paper_id: int) -> None:

@@ -103,7 +103,8 @@ CREATE TABLE IF NOT EXISTS papers (
     max_score REAL,
     created_at TEXT NOT NULL,
     started_at TEXT,
-    submitted_at TEXT
+    submitted_at TEXT,
+    marked INTEGER NOT NULL DEFAULT 1  -- 0: questions only, no answer key or marking
 );
 
 -- The answer key lives here and is never sent to the student's pages.
@@ -172,6 +173,7 @@ _MIGRATIONS = [
     ("conversations", "grade", "ALTER TABLE conversations ADD COLUMN grade INTEGER NOT NULL DEFAULT 9"),
     ("flags", "paper_id", "ALTER TABLE flags ADD COLUMN paper_id INTEGER REFERENCES papers(id) ON DELETE SET NULL"),
     ("users", "pronoun", "ALTER TABLE users ADD COLUMN pronoun TEXT NOT NULL DEFAULT 'they'"),
+    ("papers", "marked", "ALTER TABLE papers ADD COLUMN marked INTEGER NOT NULL DEFAULT 1"),
 ]
 
 

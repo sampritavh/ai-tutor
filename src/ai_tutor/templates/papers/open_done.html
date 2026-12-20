@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block nav %}<a href="/">Home</a>{% endblock %}
+{% block main %}
+<section class="card center">
+  <h1>👏 Well done for finishing!</h1>
+  <p class="muted">{{ paper.title }}</p>
+  <p>A grown-up will look at your answers. Want to check one? Press <strong>Ask Study Buddy</strong> and work it out together.</p>
+  <p><a href="/p/{{ paper.id }}/print" class="small">Printable copy</a></p>
+</section>
+<section class="card">
+  <ul class="list">
+  {% for q in questions %}
+    <li class="result">
+      <div class="grow"><strong>{{ q.position }}.</strong> {{ q.prompt|md }}
+        <div class="muted small">Your answer: {{ q.response or '(blank)' }}</div></div>
+      <form method="post" action="/p/{{ paper.id }}/q/{{ q.id }}/ask"><button class="secondary small">💬 Ask Study Buddy</button></form>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

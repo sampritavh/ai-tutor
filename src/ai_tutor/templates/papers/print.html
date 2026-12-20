@@ -15,13 +15,13 @@
     <div class="meta">
       <span>Name: <strong>{{ name|capitalize }}</strong></span>
       <span>Date: ____________</span>
-      <span>Marks: _____ / {{ paper.max_score|int }}</span>
+      {% if paper.marked %}<span>Marks: _____ / {{ paper.max_score|int }}</span>{% endif %}
       {% if paper.time_limit_min %}<span>Time: {{ paper.time_limit_min }} min</span>{% endif %}
     </div>
   </header>
   {% for s in sections %}
   <section>
-    <h2>{{ "ABCDEFG"[loop.index0] }}. {{ s.title }} <span class="marks">({{ s.questions[0].marks|int }} mark{{ 's' if s.questions[0].marks > 1 }} each)</span></h2>
+    <h2>{{ "ABCDEFG"[loop.index0] }}. {{ s.title }} {% if paper.marked %}<span class="marks">({{ s.questions[0].marks|int }} mark{{ 's' if s.questions[0].marks > 1 }} each)</span>{% endif %}</h2>
     <ol start="{{ s.questions[0].position }}">
     {% for q in s.questions %}
       <li>
@@ -29,7 +29,7 @@
         {% if q.options %}
           <ul class="opts">{% for o in q.options %}<li>{{ "abcd"[loop.index0] }}) {{ o|mdinline }}</li>{% endfor %}</ul>
         {% elif not key %}
-          <div class="lines">{% for _ in range(1 if s.key == 'fill' else (3 if s.key == 'word' else 2)) %}<span></span>{% endfor %}</div>
+          <div class="lines">{% for _ in range(1 if s.key == 'fill' else (5 if s.key == 'word' and not paper.marked else (3 if s.key == 'word' else 2))) %}<span></span>{% endfor %}</div>
         {% endif %}
         {% if key %}<div class="key">Answer: <strong>{{ q.answer }}</strong>{% if q.page %} <span>(p. {{ q.page }})</span>{% endif %}</div>{% endif %}
       </li>

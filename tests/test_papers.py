@@ -302,3 +302,49 @@ def test_maths_is_mostly_word_problems():
     young = papers.section_counts("math", 10, ("mcq", "truefalse", "fill"))  # Grades 1-2: tapping and one word
     assert set(young) == {"mcq", "truefalse", "fill"}
     assert "mcq" in papers.section_counts("evs", 10)  # other subjects keep their list
+
+
+def test_questions_only_papers_have_no_key_and_lead_to_the_chat(monkeypatch, fake_model):
+    monkeypatch.setattr(papers, "questions_only", lambda subject: True)
+    fake_model.update(KEYS)  # the key checker would fail them all; questions-only papers don't ask it
+    pid = make(kind="worksheet", n=6)
+    qs = questions(pid)
+    assert len(qs) == 6 and all(q["answer"] == "" for q in qs)
+    with db.tx() as conn:
+        paper = conn.execute("SELECT * FROM papers WHERE id = ?", (pid,)).fetchone()
+    assert paper["marked"] == 0 and paper["max_score"] is None
+    kid = student("little")
+    page = kid.get(f"/p/{pid}").text
+    assert "Ask Study Buddy" in page and "hand it in" in page
+    assert kid.post(f"/p/{pid}/q/{qs[0]['id']}/answer", data={"given": "x"}).status_code == 404  # nothing to mark
+    # Asking keeps what she has written and opens a chat with the question typed in.
+    r = kid.post(f"/p/{pid}/q/{qs[1]['id']}/ask", data={f"q{qs[0]['id']}": "42", f"q{qs[1]['id']}": "7"},
+                 follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith("/c/")
+    chat = kid.get(r.headers["location"]).text
+    assert qs[1]["prompt"] in chat and "My answer was 7." in chat and f'href="/p/{pid}"' in chat
+    assert [q["response"] for q in questions(pid)[:2]] == ["42", "7"]
+    kid.post(f"/p/{pid}/submit", data={f"q{qs[0]['id']}": "43"})
+    with db.tx() as conn:
+        paper = conn.execute("SELECT * FROM papers WHERE id = ?", (pid,)).fetchone()
+    assert paper["status"] == "submitted" and paper["score"] is None and questions(pid)[0]["response"] == "43"
+    assert "Well done for finishing" in kid.get(f"/p/{pid}").text
+    printed = parent().get(f"/parent/papers/{pid}/print?key=1").text
+    assert "Answer key" not in printed and "Marks:" not in printed
+    assert "Print answer key" not in parent().get(f"/parent/papers/{pid}").text
+
+
+def test_no_help_during_a_questions_only_test(monkeypatch):
+    monkeypatch.setattr(papers, "questions_only", lambda subject: True)
+    pid = make(kind="test", n=6)
+    qs, kid = questions(pid), student("little")
+    assert "Start the test" in kid.get(f"/p/{pid}").text
+    kid.post(f"/p/{pid}/start")
+    assert "Ask Study Buddy" not in kid.get(f"/p/{pid}").text
+    assert kid.post(f"/p/{pid}/q/{qs[0]['id']}/ask").status_code == 404
+    kid.post(f"/p/{pid}/submit", data={})
+    assert kid.post(f"/p/{pid}/q/{qs[0]['id']}/ask", follow_redirects=False).status_code == 303
+
+
+def test_maths_is_questions_only_by_default():
+    assert papers.questions_only("math") and not papers.questions_only("english")

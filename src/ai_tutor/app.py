@@ -202,10 +202,15 @@ def chat_page(request: Request, cid: int, user=Depends(auth.require_student)):
     conv = _own_conversation(cid, user)
     with db.tx() as conn:
         messages = conn.execute("SELECT * FROM messages WHERE conversation_id = ? ORDER BY id", (cid,)).fetchall()
+    start = request.session.get("chat_start") or {}
+    start = start if start.get("cid") == cid else {}  # a question from a paper: typed in for her, and a way back
+    if start and messages:
+        request.session.pop("chat_start", None)
     return templates.TemplateResponse(
         request,
         "chat.html",
-        {"conv": conv, "messages": messages, "subjects": profiles.subject_names(), "young": profiles.for_grade(conv["grade"]).young},
+        {"conv": conv, "messages": messages, "subjects": profiles.subject_names(), "young": profiles.for_grade(conv["grade"]).young,
+         "draft": "" if messages else start.get("text", ""), "back": start.get("back")},
     )
 
 

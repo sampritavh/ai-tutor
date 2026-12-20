@@ -11,16 +11,17 @@
 {% if paper.score is not none %}<p class="notice">Score: <strong>{{ paper.score|round(1)|replace('.0','') }} / {{ paper.max_score|int }}</strong></p>{% endif %}
 {% if paper.error %}<p class="notice error">{{ paper.error }}</p>{% endif %}
 {% for f in flags %}<p class="notice error"><span class="tag {{ f.kind }}">{{ f.kind }}</span> {{ f.detail }} — “{{ f.excerpt[:200] }}”</p>{% endfor %}
-<p><a href="/parent/papers/{{ paper.id }}/print" target="_blank">Print</a> · <a href="/parent/papers/{{ paper.id }}/print?key=1" target="_blank">Print answer key</a></p>
+<p><a href="/parent/papers/{{ paper.id }}/print" target="_blank">Print</a>{% if paper.marked %} · <a href="/parent/papers/{{ paper.id }}/print?key=1" target="_blank">Print answer key</a>{% endif %}</p>
+{% if not paper.marked %}<p class="notice">Questions only: there's no answer key and nothing is marked. Check the answers together; if a question is hard, ask Study Buddy about it in a chat.</p>{% endif %}
 <section class="card">
   <table class="table">
-    <tr><th>#</th><th>Question</th><th>Key</th><th>Answer given</th><th></th></tr>
+    <tr><th>#</th><th>Question</th>{% if paper.marked %}<th>Key</th>{% endif %}<th>Answer given</th><th></th></tr>
     {% for q in questions %}
     <tr>
       <td>{{ q.position }}</td>
       <td>{{ q.prompt|md }}{% set opts = q.options|fromjson %}{% if opts %}<div class="muted small">{{ opts|join(' · ') }}</div>{% endif %}
         {% for h in q.hints|fromjson %}<div class="muted small">💡 {{ h }}</div>{% endfor %}</td>
-      <td>{{ q.answer }}{% if q.page %}<div class="muted small">p. {{ q.page }}</div>{% endif %}</td>
+      {% if paper.marked %}<td>{{ q.answer }}{% if q.page %}<div class="muted small">p. {{ q.page }}</div>{% endif %}</td>{% endif %}
       <td>{{ q.response or '' }}</td>
       <td>{% if q.verdict %}<span class="tag {{ 'approved' if q.verdict == 'correct' else 'unsafe' }}">{{ q.verdict }}</span>{% endif %}
         {% if q.fixed %}<div class="small">fixed later</div>{% elif q.gave_up %}<div class="small">needs you</div>{% endif %}

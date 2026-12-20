@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block nav %}{% if paper.time_limit_min %}<span class="timer" data-started="{{ paper.started_at }}" data-minutes="{{ paper.time_limit_min }}"></span>{% else %}<a href="/">Home</a>{% endif %}{% endblock %}
+{% block main %}
+<div class="chat-head"><strong>{{ paper.title }}</strong><span class="muted"><a href="/p/{{ paper.id }}/print">Printable copy</a></span></div>
+<p class="notice">Work each question out{% if paper.kind == 'worksheet' %} — if you get stuck, press <strong>Ask Study Buddy</strong> and we'll work it out together{% else %}. No help during a test: once you hand it in, you can ask Study Buddy about any question{% endif %}. A grown-up will look at your answers.</p>
+<form method="post" action="/p/{{ paper.id }}/submit" class="test" id="test-form" data-paper="{{ paper.id }}">
+{% for s in sections %}
+  <section class="card">
+    <h2>{{ s.title }}</h2>
+    {% for q in s.questions %}
+    <div class="tq">
+      <div class="prompt" data-speak><strong>{{ q.position }}.</strong> {{ q.prompt|md }}</div>
+      {% if q.options %}
+        <div class="options">{% for o in q.options %}<label class="option"><input type="radio" name="q{{ q.id }}" value="{{ o }}" {% if q.response == o %}checked{% endif %}> {{ o|mdinline }}</label>{% endfor %}</div>
+      {% else %}
+        <input name="q{{ q.id }}" autocomplete="off" maxlength="300" placeholder="Your answer" value="{{ q.response or '' }}">
+      {% endif %}
+      {% if paper.kind == 'worksheet' %}<button class="secondary small" formaction="/p/{{ paper.id }}/q/{{ q.id }}/ask" formnovalidate>💬 Ask Study Buddy</button>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+{% endfor %}
+  <button type="submit" class="big" data-confirm="Hand it in? You can't change answers after this.">I'm done — hand it in</button>
+</form>
+{% endblock %}
