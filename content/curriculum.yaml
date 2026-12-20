@@ -58,6 +58,10 @@ sections:
     weight: 2
     how: 'a short real-life word problem (Indian names, rupees, everyday things) that needs 1–3 steps, like the ones in the chapter. `answer` is the final number with its unit, e.g. "48 crayons". `options` is an empty list.'
 
+# Subjects whose worksheets and tests are questions only: no answer key and no marking. The child works them
+# out, and can ask the tutor about any question; a grown-up checks the answers.
+questions_only: [math]
+
 # Which sections each subject's worksheets use, in order. Subjects not listed use evs's.
 # A list uses each section's own weight; a mapping {section: weight} sets this subject's own mix.
 # A grade band in grades.yaml can narrow this with worksheet_sections.

@@ -114,6 +114,8 @@ def check() -> None:
     for pronoun in ("she", "he", "they"):
         if pronoun not in data("pronouns"):
             raise ValueError(f"pronouns.yaml: missing {pronoun!r}")
+    if unknown := set(data("curriculum").get("questions_only") or []) - subjects:
+        raise ValueError(f"curriculum.yaml: questions_only has unknown subjects {sorted(unknown)}")
     for subject, keys in data("curriculum")["subject_sections"].items():
         if unknown := set(keys) - known:
             raise ValueError(f"curriculum.yaml: {subject} uses unknown sections {sorted(unknown)}")

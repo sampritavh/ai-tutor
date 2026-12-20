@@ -29,7 +29,7 @@
     <li class="row between">
       <span>{{ '📝' if p.kind == 'test' else '✏️' }} <a href="/p/{{ p.id }}">{{ p.title }}</a>
         {% if p.created_by == 'parent' and p.status in ('ready', 'in_progress') %}<span class="tag pending">from Mum/Dad</span>{% endif %}</span>
-      <span class="muted small">{% if p.status == 'generating' %}being made…{% elif p.status == 'ready' %}ready to start{% elif p.status == 'in_progress' %}keep going{% elif p.score is not none %}{{ p.score|round(1)|replace('.0','') }} / {{ p.max_score|int }}{% endif %}</span>
+      <span class="muted small">{% if p.status == 'generating' %}being made…{% elif p.status == 'ready' %}ready to start{% elif p.status == 'in_progress' %}keep going{% elif p.score is not none %}{{ p.score|round(1)|replace('.0','') }} / {{ p.max_score|int }}{% elif p.status == 'submitted' %}handed in{% endif %}</span>
     </li>
   {% endfor %}
   </ul>
