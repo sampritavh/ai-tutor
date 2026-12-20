@@ -273,6 +273,13 @@ def test_badly_shaped_questions_are_dropped():
     assert papers._clean(in_order, s["short"]) is None
     assert papers._clean(jumbled, s["short"])
     assert papers._clean({"question": "What is 12 x 4?", "answer": "48"}, s["short"])  # numbers unaffected
+    tiles = {"question": "Is there any gap between the tiles?", "answer": "No"}
+    assert papers._clean(tiles, s["short"]) is None  # yes/no is a coin toss
+    hinted = {"question": "Find 150 x 4. (Hint: double it twice.)", "answer": "600"}
+    assert papers._clean(hinted, s["short"]) is None
+    noted = {"question": "Which digit looks the same in a mirror: 2, 5, 8 or 7?", "answer": "8310 (Note: one of them)"}
+    assert papers._clean(noted, s["short"]) is None
+    assert papers._clean({"question": "Name a shape with 4 lines of symmetry.", "answer": "A square"}, s["short"])
 
 
 def test_ordering_already_in_order_is_dropped_for_mcq_too():
